@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h4>Update Ride Status</h4>
+                <h5>{{ ride.title }}</h5>
+                <p>{{ ride.date.strftime('%A, %B %d, %Y') }} at {{ ride.time.strftime('%I:%M %p') }}</p>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Current Status</label>
+                        <input type="text" class="form-control" value="{{ ride.status }}" readonly>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">New Status</label>
+                        <select name="status" class="form-select" required>
+                            <option value="">Select Status</option>
+                            <option value="scheduled" {% if ride.status == 'scheduled' %}selected{% endif %}>Scheduled</option>
+                            <option value="confirmed" {% if ride.status == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                            <option value="cancelled" {% if ride.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                            <option value="completed" {% if ride.status == 'completed' %}selected{% endif %}>Completed</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3" id="cancellation_reason_div" style="display: none;">
+                        <label class="form-label">Cancellation Reason</label>
+                        <textarea name="cancellation_reason" class="form-control" rows="3" placeholder="Reason for cancellation (required for cancellation)"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Update Status</button>
+                    <a href="{{ url_for('ride_detail', ride_id=ride.id) }}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.querySelector('select[name="status"]').addEventListener('change', function() {
+    const reasonDiv = document.getElementById('cancellation_reason_div');
+    const reasonTextarea = document.querySelector('textarea[name="cancellation_reason"]');
+    
+    if (this.value === 'cancelled') {
+        reasonDiv.style.display = 'block';
+        reasonTextarea.required = true;
+    } else {
+        reasonDiv.style.display = 'none';
+        reasonTextarea.required = false;
+    }
+});
+</script>
+{% endblock %}

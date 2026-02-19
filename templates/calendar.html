@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3>Available Trail Rides</h3>
+            </div>
+            <div class="card-body">
+                <div id="calendar"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        {% if current_user.is_authenticated and current_user.is_admin %}
+        <!-- Admin sidebar with upcoming rides -->
+        <div class="card">
+            <div class="card-header">
+                <h4>Upcoming Rides (Admin View)</h4>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    {% for ride in rides %}
+                    <a href="{{ url_for('book_ride', ride_id=ride.id) }}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{ ride.title }}</h6>
+                            <small>{{ ride.date.strftime('%m/%d') }}</small>
+                        </div>
+                        <p class="mb-1">
+                            {{ ride.time.strftime('%I:%M %p') }} | {{ ride.duration }}h
+                            <span class="badge {% if ride.available_spots > 5 %}bg-success{% elif ride.available_spots > 0 %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                                {{ ride.available_spots }} spots left
+                            </span>
+                        </p>
+                        <small>Type: {{ ride.ride_type|title }}</small>
+                    </a>
+                    {% else %}
+                    <p class="text-muted">No upcoming rides available.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <!-- Customer sidebar - helpful information -->
+        <div class="card">
+            <div class="card-header">
+                <h4>Book a Ride</h4>
+            </div>
+            <div class="card-body">
+                <p>Click on any available ride in the calendar to book.</p>
+                <p><strong>Ride Types:</strong></p>
+                <ul>
+                    <li><span class="badge bg-success">Green</span> - Many spots available</li>
+                    <li><span class="badge bg-warning text-dark">Yellow</span> - Limited spots (≤3)</li>
+                    <li><span class="badge bg-danger">Red</span> - Fully booked</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h4>Need Help?</h4>
+            </div>
+            <div class="card-body">
+                <p><strong>Contact us:</strong></p>
+                <p>📞 {{ config.RANCH_PHONE or '(555) 123-4567' }}<br>
+                ✉️ {{ config.RANCH_EMAIL or 'info@ranch.com' }}</p>
+                <hr>
+                <p><strong>Private rides available!</strong><br>Contact us to book a private ride for your group.</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var calendarEl = document.getElementById('calendar');
+    if (calendarEl) {
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek'
+            },
+            events: '/api/rides',
+            eventClick: function(info) {
+                if (info.event.extendedProps.available > 0) {
+                    window.location.href = info.event.url;
+                } else {
+                    alert('This ride is fully booked. Please select another time.');
+                }
+            },
+            eventDidMount: function(info) {
+                // Add class based on availability
+                if (info.event.extendedProps.available <= 0) {
+                    info.el.classList.add('full');
+                } else if (info.event.extendedProps.available <= 3) {
+                    info.el.classList.add('limited');
+                } else {
+                    info.el.classList.add('available');
+                }
+                
+                // Add tooltip
+                info.el.setAttribute('title', 
+                    `${info.event.title}\nAvailable: ${info.event.extendedProps.available}/${info.event.extendedProps.max} spots\nType: ${info.event.extendedProps.ride_type}`
+                );
+            },
+            loading: function(isLoading) {
+                if (!isLoading) {
+                    console.log('Calendar loaded successfully');
+                }
+            }
+        });
+        calendar.render();
+    }
+});
+</script>
+{% endblock %}

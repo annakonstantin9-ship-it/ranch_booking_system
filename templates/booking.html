@@ -1,0 +1,412 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3>Book Your Ride</h3>
+                <h5>{{ ride.title }} - {{ ride.date.strftime('%B %d, %Y') }} at {{ ride.time.strftime('%I:%M %p') }}</h5>
+                <p class="mb-0">Duration: {{ ride.duration }} hours | Available spots: {{ ride.available_spots }}</p>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="bookingForm">
+                    {{ form.hidden_tag() }}
+                    {{ form.csrf_token }}
+                    
+                    <h5>Contact Information</h5>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.customer_name.id }}" class="form-label">Your Name</label>
+                            {{ form.customer_name(class="form-control", readonly=true) }}
+                            {% if form.customer_name.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.customer_name.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="text-muted">From your profile</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.customer_email.id }}" class="form-label">Email</label>
+                            {{ form.customer_email(class="form-control", readonly=true) }}
+                            {% if form.customer_email.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.customer_email.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="text-muted">From your profile</small>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.customer_phone.id }}" class="form-label">Phone Number</label>
+                        {{ form.customer_phone(class="form-control", readonly=true) }}
+                        {% if form.customer_phone.errors %}
+                            <div class="text-danger">
+                                {% for error in form.customer_phone.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <small class="text-muted">From your profile</small>
+                    </div>
+                    
+                    <h5 class="mt-4">Rider Information</h5>
+                    <p class="text-muted">Add each rider participating in this ride.</p>
+                    
+                    <div id="riders-container">
+                        {% for rider_form in form.riders %}
+                            <div class="rider-card card mb-3">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <span>Rider #{{ loop.index }}</span>
+                                    {% if loop.index > 1 %}
+                                    <button type="button" class="btn btn-sm btn-danger remove-rider">Remove</button>
+                                    {% endif %}
+                                </div>
+                                <div class="card-body">
+                                    <!-- Important: Use rider_form.form to access the actual form fields -->
+                                    {% set rider_fields = rider_form.form %}
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 mb-2">
+                                            <label for="{{ rider_fields.name.id }}" class="form-label">Full Name *</label>
+                                            {{ rider_fields.name(class="form-control", placeholder="Rider's full name") }}
+                                            {% if rider_fields.name.errors %}
+                                                <div class="text-danger">
+                                                    {% for error in rider_fields.name.errors %}
+                                                        <small>{{ error }}</small>
+                                                    {% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-6 mb-2">
+                                            <label for="{{ rider_fields.age_group.id }}" class="form-label">Age Group *</label>
+                                            {{ rider_fields.age_group(class="form-select") }}
+                                            {% if rider_fields.age_group.errors %}
+                                                <div class="text-danger">
+                                                    {% for error in rider_fields.age_group.errors %}
+                                                        <small>{{ error }}</small>
+                                                    {% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 mb-2">
+                                            <label class="form-label">Height *</label>
+                                            <div class="row">
+                                                <div class="col-4">
+                                                    {{ rider_fields.height_feet(class="form-control", placeholder="ft") }}
+                                                </div>
+                                                <div class="col-4">
+                                                    {{ rider_fields.height_inches(class="form-control", placeholder="in") }}
+                                                </div>
+                                                <div class="col-4">
+                                                    {{ rider_fields.height_cm(class="form-control", placeholder="cm") }}
+                                                </div>
+                                            </div>
+                                            <small class="text-muted">Enter either feet/inches OR cm</small>
+                                            {% if rider_fields.height_feet.errors or rider_fields.height_inches.errors or rider_fields.height_cm.errors %}
+                                                <div class="text-danger">
+                                                    {% for error in rider_fields.height_feet.errors %}
+                                                        <small>{{ error }}</small>
+                                                    {% endfor %}
+                                                    {% for error in rider_fields.height_inches.errors %}
+                                                        <small>{{ error }}</small>
+                                                    {% endfor %}
+                                                    {% for error in rider_fields.height_cm.errors %}
+                                                        <small>{{ error }}</small>
+                                                    {% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        
+                                        <div class="col-md-6 mb-2">
+                                            <label class="form-label">Weight *</label>
+                                            <div class="row">
+                                                <div class="col-6">
+                                                    {{ rider_fields.weight_lbs(class="form-control", placeholder="lbs") }}
+                                                </div>
+                                                <div class="col-6">
+                                                    {{ rider_fields.weight_kg(class="form-control", placeholder="kg") }}
+                                                </div>
+                                            </div>
+                                            <small class="text-muted">Enter either lbs OR kg</small>
+                                            {% if rider_fields.weight_lbs.errors or rider_fields.weight_kg.errors %}
+                                                <div class="text-danger">
+                                                    {% for error in rider_fields.weight_lbs.errors %}
+                                                        <small>{{ error }}</small>
+                                                    {% endfor %}
+                                                    {% for error in rider_fields.weight_kg.errors %}
+                                                        <small>{{ error }}</small>
+                                                    {% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 mb-2">
+                                            <label for="{{ rider_fields.experience_level.id }}" class="form-label">Experience Level *</label>
+                                            {{ rider_fields.experience_level(class="form-select") }}
+                                            {% if rider_fields.experience_level.errors %}
+                                                <div class="text-danger">
+                                                    {% for error in rider_fields.experience_level.errors %}
+                                                        <small>{{ error }}</small>
+                                                    {% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-6 mb-2">
+                                            <label for="{{ rider_fields.date_of_birth.id }}" class="form-label">Date of Birth</label>
+                                            {{ rider_fields.date_of_birth(class="form-control", type="date") }}
+                                            {% if rider_fields.date_of_birth.errors %}
+                                                <div class="text-danger">
+                                                    {% for error in rider_fields.date_of_birth.errors %}
+                                                        <small>{{ error }}</small>
+                                                    {% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 mb-2">
+                                            <label for="{{ rider_fields.emergency_contact_name.id }}" class="form-label">Emergency Contact Name</label>
+                                            {{ rider_fields.emergency_contact_name(class="form-control", placeholder="Emergency contact") }}
+                                            {% if rider_fields.emergency_contact_name.errors %}
+                                                <div class="text-danger">
+                                                    {% for error in rider_fields.emergency_contact_name.errors %}
+                                                        <small>{{ error }}</small>
+                                                    {% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-6 mb-2">
+                                            <label for="{{ rider_fields.emergency_contact_phone.id }}" class="form-label">Emergency Contact Phone</label>
+                                            {{ rider_fields.emergency_contact_phone(class="form-control", placeholder="Emergency phone") }}
+                                            {% if rider_fields.emergency_contact_phone.errors %}
+                                                <div class="text-danger">
+                                                    {% for error in rider_fields.emergency_contact_phone.errors %}
+                                                        <small>{{ error }}</small>
+                                                    {% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-2">
+                                        <label for="{{ rider_fields.medical_conditions.id }}" class="form-label">Medical Conditions or Allergies</label>
+                                        {{ rider_fields.medical_conditions(class="form-control", rows=2, placeholder="List any medical conditions or allergies") }}
+                                        {% if rider_fields.medical_conditions.errors %}
+                                            <div class="text-danger">
+                                                {% for error in rider_fields.medical_conditions.errors %}
+                                                    <small>{{ error }}</small>
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <button type="button" class="btn btn-secondary" id="addRider">+ Add Another Rider</button>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.special_requests.id }}" class="form-label">Special Requests or Notes</label>
+                        {{ form.special_requests(class="form-control", rows=3, placeholder="Any special requests?") }}
+                        {% if form.special_requests.errors %}
+                            <div class="text-danger">
+                                {% for error in form.special_requests.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3 form-check">
+                        {{ form.terms_agreed(class="form-check-input") }}
+                        <label class="form-check-label" for="{{ form.terms_agreed.id }}">
+                            I agree to the <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">cancellation policy and terms of service</a>
+                        </label>
+                        {% if form.terms_agreed.errors %}
+                            <div class="text-danger">
+                                {% for error in form.terms_agreed.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <strong>Note:</strong> You will receive a confirmation email with a link to put a card on file for cancellation fees (${{ config.SQUARE_CANCELLATION_FEE or '50.00' }}). Waivers must be signed before the ride.
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Complete Booking</button>
+                    <a href="{{ url_for('calendar') }}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Terms and Conditions Modal -->
+<div class="modal fade" id="termsModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cancellation Policy & Terms</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6>Cancellation Policy</h6>
+                <p>Cancellations within {{ config.CANCELLATION_HOURS or '24' }} hours: ${{ config.SQUARE_CANCELLATION_FEE or '50.00' }} cancellation fee per booking.<br>
+                No-shows: Full ride charge will be applied.</p>
+                
+                <h6>Terms of Service</h6>
+                <p>By booking this ride, you agree to:</p>
+                <ul>
+                    <li>Follow all safety instructions provided by guides</li>
+                    <li>Wear appropriate attire (closed-toe shoes, long pants)</li>
+                    <li>Arrive 15 minutes before scheduled ride time</li>
+                    <li>Complete waivers for all riders before the ride</li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let riderCount = {{ form.riders|length }};
+    const maxRiders = {{ max_riders|default(10) }};
+    
+    // Function to get a new rider form
+    function getNewRiderForm(index) {
+        const container = document.getElementById('riders-container');
+        const firstCard = container.querySelector('.rider-card');
+        
+        if (!firstCard) return null;
+        
+        // Clone the first card
+        const newCard = firstCard.cloneNode(true);
+        
+        // Update all IDs and names
+        newCard.querySelectorAll('[id]').forEach(element => {
+            element.id = element.id.replace(/-\d+-/, `-${index}-`);
+        });
+        
+        newCard.querySelectorAll('[name]').forEach(element => {
+            element.name = element.name.replace(/-\d+-/, `-${index}-`);
+        });
+        
+        // Clear all input values
+        newCard.querySelectorAll('input:not([type=hidden]), select, textarea').forEach(element => {
+            element.value = '';
+        });
+        
+        // Update header
+        const headerSpan = newCard.querySelector('.card-header span');
+        if (headerSpan) {
+            headerSpan.textContent = `Rider #${index + 1}`;
+        }
+        
+        // Ensure remove button exists
+        const header = newCard.querySelector('.card-header');
+        if (header && !newCard.querySelector('.remove-rider')) {
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'btn btn-sm btn-danger remove-rider';
+            removeBtn.textContent = 'Remove';
+            header.appendChild(removeBtn);
+        }
+        
+        return newCard;
+    }
+    
+    // Add rider button
+    document.getElementById('addRider').addEventListener('click', function() {
+        if (riderCount >= maxRiders) {
+            alert(`Maximum ${maxRiders} riders allowed per booking.`);
+            return;
+        }
+        
+        const container = document.getElementById('riders-container');
+        const newCard = getNewRiderForm(riderCount);
+        
+        if (newCard) {
+            container.appendChild(newCard);
+            riderCount++;
+        }
+    });
+    
+    // Remove rider (event delegation)
+    document.getElementById('riders-container').addEventListener('click', function(e) {
+        if (e.target.classList.contains('remove-rider')) {
+            const card = e.target.closest('.rider-card');
+            if (document.querySelectorAll('.rider-card').length > 1) {
+                card.remove();
+                riderCount--;
+                
+                // Renumber remaining riders
+                document.querySelectorAll('.rider-card').forEach(function(card, index) {
+                    const headerSpan = card.querySelector('.card-header span');
+                    if (headerSpan) {
+                        headerSpan.textContent = `Rider #${index + 1}`;
+                    }
+                });
+            }
+        }
+    });
+    
+    // Let the form submit normally
+    document.getElementById('bookingForm').addEventListener('submit', function(e) {
+        console.log('Form is submitting...');
+    });
+});
+</script>
+
+<style>
+.rider-card {
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+    transition: all 0.3s ease;
+}
+
+.rider-card:hover {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.rider-card .card-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+    padding: 0.75rem 1rem;
+}
+
+.form-label {
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+}
+
+input[readonly] {
+    background-color: #f8f9fa;
+    cursor: not-allowed;
+}
+
+.text-danger small {
+    display: block;
+    margin-top: 0.25rem;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3>Book Your Ride</h3>
+                <h5>{{ ride.title }} - {{ ride.date.strftime('%B %d, %Y') }} at {{ ride.time.strftime('%I:%M %p') }}</h5>
+                <p class="mb-0">Duration: {{ ride.duration }} hours | Available spots: {{ ride.available_spots }}</p>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="bookingForm">
+                    {{ form.hidden_tag() }}
+                    
+                    <h5>Contact Information</h5>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="customer_name" class="form-label">Your Name</label>
+                            {{ form.customer_name(class="form-control", readonly=true) }}
+                            <small class="text-muted">From your profile</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="customer_email" class="form-label">Email</label>
+                            {{ form.customer_email(class="form-control", readonly=true) }}
+                            <small class="text-muted">From your profile</small>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="customer_phone" class="form-label">Phone Number</label>
+                        {{ form.customer_phone(class="form-control", readonly=true) }}
+                        <small class="text-muted">From your profile</small>
+                    </div>
+                    
+                    <h5 class="mt-4">Rider Information</h5>
+                    <p class="text-muted">Add each rider participating in this ride.</p>
+                    
+                    <div id="riders-container">
+                        {% for rider_form in form.riders %}
+                            {{ rider_form.hidden_tag() if rider_form.hidden_tag is defined }}
+                            <div class="rider-card card mb-3">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <span>Rider #{{ loop.index }}</span>
+                                    {% if loop.index > 1 %}
+                                    <button type="button" class="btn btn-sm btn-danger remove-rider">Remove</button>
+                                    {% endif %}
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-2">
+                                            <label class="form-label">Full Name</label>
+                                            <input type="text" name="riders-{{ loop.index0 }}-name" id="riders-{{ loop.index0 }}-name" class="form-control" placeholder="Rider's full name" value="{{ rider_form.name.data or '' }}">
+                                        </div>
+                                        <div class="col-md-6 mb-2">
+                                            <label class="form-label">Age Group</label>
+                                            <select name="riders-{{ loop.index0 }}-age_group" id="riders-{{ loop.index0 }}-age_group" class="form-select">
+                                                <option value="child" {% if rider_form.age_group.data == 'child' %}selected{% endif %}>Under 18</option>
+                                                <option value="adult" {% if rider_form.age_group.data == 'adult' %}selected{% endif %}>18 and over</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 mb-2">
+                                            <label class="form-label">Height</label>
+                                            <div class="row">
+                                                <div class="col-4">
+                                                    <input type="number" name="riders-{{ loop.index0 }}-height_feet" id="riders-{{ loop.index0 }}-height_feet" class="form-control" placeholder="ft" value="{{ rider_form.height_feet.data or '' }}">
+                                                </div>
+                                                <div class="col-4">
+                                                    <input type="number" name="riders-{{ loop.index0 }}-height_inches" id="riders-{{ loop.index0 }}-height_inches" class="form-control" placeholder="in" value="{{ rider_form.height_inches.data or '' }}">
+                                                </div>
+                                                <div class="col-4">
+                                                    <input type="number" name="riders-{{ loop.index0 }}-height_cm" id="riders-{{ loop.index0 }}-height_cm" class="form-control" placeholder="cm" value="{{ rider_form.height_cm.data or '' }}">
+                                                </div>
+                                            </div>
+                                            <small class="text-muted">Enter either feet/inches OR cm</small>
+                                        </div>
+                                        
+                                        <div class="col-md-6 mb-2">
+                                            <label class="form-label">Weight</label>
+                                            <div class="row">
+                                                <div class="col-6">
+                                                    <input type="number" name="riders-{{ loop.index0 }}-weight_lbs" id="riders-{{ loop.index0 }}-weight_lbs" class="form-control" placeholder="lbs" value="{{ rider_form.weight_lbs.data or '' }}">
+                                                </div>
+                                                <div class="col-6">
+                                                    <input type="number" name="riders-{{ loop.index0 }}-weight_kg" id="riders-{{ loop.index0 }}-weight_kg" class="form-control" placeholder="kg" value="{{ rider_form.weight_kg.data or '' }}">
+                                                </div>
+                                            </div>
+                                            <small class="text-muted">Enter either lbs OR kg</small>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 mb-2">
+                                            <label class="form-label">Experience Level</label>
+                                            <select name="riders-{{ loop.index0 }}-experience_level" id="riders-{{ loop.index0 }}-experience_level" class="form-select">
+                                                <option value="beginner" {% if rider_form.experience_level.data == 'beginner' %}selected{% endif %}>Beginner</option>
+                                                <option value="intermediate" {% if rider_form.experience_level.data == 'intermediate' %}selected{% endif %}>Intermediate</option>
+                                                <option value="advanced" {% if rider_form.experience_level.data == 'advanced' %}selected{% endif %}>Advanced</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6 mb-2">
+                                            <label class="form-label">Date of Birth (Optional)</label>
+                                            <input type="date" name="riders-{{ loop.index0 }}-date_of_birth" id="riders-{{ loop.index0 }}-date_of_birth" class="form-control" value="{{ rider_form.date_of_birth.data or '' }}">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 mb-2">
+                                            <label class="form-label">Emergency Contact Name</label>
+                                            <input type="text" name="riders-{{ loop.index0 }}-emergency_contact_name" id="riders-{{ loop.index0 }}-emergency_contact_name" class="form-control" placeholder="Emergency contact" value="{{ rider_form.emergency_contact_name.data or '' }}">
+                                        </div>
+                                        <div class="col-md-6 mb-2">
+                                            <label class="form-label">Emergency Contact Phone</label>
+                                            <input type="text" name="riders-{{ loop.index0 }}-emergency_contact_phone" id="riders-{{ loop.index0 }}-emergency_contact_phone" class="form-control" placeholder="Emergency phone" value="{{ rider_form.emergency_contact_phone.data or '' }}">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-2">
+                                        <label class="form-label">Medical Conditions or Allergies</label>
+                                        <textarea name="riders-{{ loop.index0 }}-medical_conditions" id="riders-{{ loop.index0 }}-medical_conditions" class="form-control" rows="2" placeholder="List any medical conditions or allergies">{{ rider_form.medical_conditions.data or '' }}</textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <button type="button" class="btn btn-secondary" id="addRider">+ Add Another Rider</button>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Special Requests or Notes</label>
+                        {{ form.special_requests(class="form-control", rows=3, placeholder="Any special requests?") }}
+                    </div>
+                    
+                    <div class="mb-3 form-check">
+                        {{ form.terms_agreed(class="form-check-input") }}
+                        <label class="form-check-label" for="terms_agreed">
+                            I agree to the <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">cancellation policy and terms of service</a>
+                        </label>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <strong>Note:</strong> You will receive a confirmation email with a link to put a card on file for cancellation fees (${{ config.SQUARE_CANCELLATION_FEE or '50.00' }}). Waivers must be signed before the ride.
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Complete Booking</button>
+                    <a href="{{ url_for('calendar') }}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+Terms and Conditions Modal
+<div class="modal fade" id="termsModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cancellation Policy & Terms</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6>Cancellation Policy</h6>
+                <p>Cancellations within {{ config.CANCELLATION_HOURS or '24' }} hours: ${{ config.SQUARE_CANCELLATION_FEE or '50.00' }} cancellation fee per booking.<br>
+                No-shows: Full ride charge will be applied.</p>
+                
+                <h6>Terms of Service</h6>
+                <p>By booking this ride, you agree to:</p>
+                <ul>
+                    <li>Follow all safety instructions provided by guides</li>
+                    <li>Wear appropriate attire (closed-toe shoes, long pants)</li>
+                    <li>Arrive 15 minutes before scheduled ride time</li>
+                    <li>Complete waivers for all riders before the ride</li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let riderCount = {{ form.riders|length }};
+    const maxRiders = {{ max_riders|default(10) }};
+    
+    // Add rider button
+    document.getElementById('addRider').addEventListener('click', function() {
+        if (riderCount >= maxRiders) {
+            alert(`Maximum ${maxRiders} riders allowed per booking.`);
+            return;
+        }
+        
+        const container = document.getElementById('riders-container');
+        const firstCard = container.querySelector('.rider-card');
+        const newCard = firstCard.cloneNode(true);
+        
+        // Update indices
+        newCard.innerHTML = newCard.innerHTML.replace(/riders-\d+-/g, `riders-${riderCount}-`);
+        
+        // Update header
+        const headerSpan = newCard.querySelector('.card-header span');
+        headerSpan.textContent = `Rider #${riderCount + 1}`;
+        
+        // Add remove button if not present
+        if (!newCard.querySelector('.remove-rider')) {
+            const header = newCard.querySelector('.card-header');
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'btn btn-sm btn-danger remove-rider';
+            removeBtn.textContent = 'Remove';
+            header.appendChild(removeBtn);
+        }
+        
+        // Clear all input values
+        newCard.querySelectorAll('input, select, textarea').forEach(function(input) {
+            if (input.type !== 'hidden') {
+                input.value = '';
+            }
+        });
+        
+        container.appendChild(newCard);
+        riderCount++;
+    });
+    
+    // Remove rider
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('remove-rider')) {
+            const card = e.target.closest('.rider-card');
+            if (document.querySelectorAll('.rider-card').length > 1) {
+                card.remove();
+                riderCount--;
+                
+                // Renumber remaining riders
+                document.querySelectorAll('.rider-card').forEach(function(card, index) {
+                    card.querySelector('.card-header span').textContent = `Rider #${index + 1}`;
+                });
+            }
+        }
+    });
+    
+    // Form validation
+    document.getElementById('bookingForm').addEventListener('submit', function(e) {
+        const riderCards = document.querySelectorAll('.rider-card');
+        
+        for (let i = 0; i < riderCards.length; i++) {
+            const card = riderCards[i];
+            const name = card.querySelector('input[id$="name"]');
+            const heightFeet = card.querySelector('input[id$="height_feet"]');
+            const heightCm = card.querySelector('input[id$="height_cm"]');
+            const weightLbs = card.querySelector('input[id$="weight_lbs"]');
+            const weightKg = card.querySelector('input[id$="weight_kg"]');
+            
+            // Check name
+            if (!name.value.trim()) {
+                alert(`Please enter a name for Rider #${i + 1}`);
+                name.focus();
+                e.preventDefault();
+                return false;
+            }
+            
+            // Check height (either imperial or metric)
+            const hasFeet = heightFeet && heightFeet.value;
+            const hasCm = heightCm && heightCm.value;
+            if (!hasFeet && !hasCm) {
+                alert(`Please enter height for Rider #${i + 1} (either feet/inches or cm)`);
+                if (heightFeet) heightFeet.focus();
+                e.preventDefault();
+                return false;
+            }
+            
+            // Check weight (either lbs or kg)
+            const hasLbs = weightLbs && weightLbs.value;
+            const hasKg = weightKg && weightKg.value;
+            if (!hasLbs && !hasKg) {
+                alert(`Please enter weight for Rider #${i + 1} (either lbs or kg)`);
+                if (weightLbs) weightLbs.focus();
+                e.preventDefault();
+                return false;
+            }
+        }
+    });
+});
+</script>
+
+<style>
+.rider-card {
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+    transition: all 0.3s ease;
+}
+
+.rider-card:hover {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.rider-card .card-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+    padding: 0.75rem 1rem;
+}
+
+.form-label {
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+}
+
+input[readonly] {
+    background-color: #f8f9fa;
+    cursor: not-allowed;
+}
+</style>
+{% endblock %} 

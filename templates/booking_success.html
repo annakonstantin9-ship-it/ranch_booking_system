@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header {% if booking.status == 'cancelled' %}bg-danger{% elif booking.status == 'pending' %}bg-warning{% else %}bg-success{% endif %} text-white">
+                <h3 class="mb-0">
+                    {% if booking.status == 'cancelled' %}
+                        ❌ Booking Cancelled
+                    {% elif booking.status == 'pending' %}
+                        ⏳ Booking Pending Review
+                    {% else %}
+                        ✅ Booking Confirmed!
+                    {% endif %}
+                </h3>
+            </div>
+            <div class="card-body">
+                {% if booking.status == 'cancelled' %}
+                <div class="alert alert-danger">
+                    <h4 class="alert-heading">This booking has been cancelled</h4>
+                    <p>
+                        This ride was cancelled on {{ booking.cancelled_at.strftime('%B %d, %Y at %I:%M %p') if booking.cancelled_at else 'Unknown date' }}.
+                    </p>
+                </div>
+                {% elif booking.status == 'pending' %}
+                <div class="alert alert-warning">
+                    <h4 class="alert-heading">⏳ Your booking is pending review</h4>
+                    <p>Your booking has been submitted and is waiting for:</p>
+                    <ul class="mb-0">
+                        <li>✅ Waiver signatures from all riders</li>
+                        <li>💳 Card on file setup for cancellation fees</li>
+                        <li>👨‍💼 Admin confirmation</li>
+                    </ul>
+                    <p class="mt-3 mb-0">You will receive an email once your booking is confirmed.</p>
+                </div>
+                {% else %}
+                <div class="alert alert-success">
+                    <h4 class="alert-heading">Thank you for your booking!</h4>
+                    <p>Your booking has been successfully confirmed.</p>
+                </div>
+                {% endif %}
+                
+                <!-- Booking Reference -->
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <div class="card {% if booking.status == 'cancelled' %}bg-danger bg-opacity-10{% elif booking.status == 'pending' %}bg-warning bg-opacity-10{% else %}bg-light{% endif %}">
+                            <div class="card-body text-center">
+                                <h5>Your Booking Reference</h5>
+                                <h2 class="{% if booking.status == 'cancelled' %}text-danger{% elif booking.status == 'pending' %}text-warning{% else %}text-primary{% endif %}">{{ booking.booking_reference }}</h2>
+                                <p class="text-muted">Please keep this reference for all communications</p>
+                                {% if booking.status == 'cancelled' %}
+                                <span class="badge bg-danger p-2">CANCELLED</span>
+                                {% elif booking.status == 'pending' %}
+                                <span class="badge bg-warning p-2">PENDING</span>
+                                {% else %}
+                                <span class="badge bg-success p-2">CONFIRMED</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Status Checklist -->
+                {% if booking.status == 'pending' %}
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header bg-info text-white">
+                                <h5 class="mb-0">Booking Requirements Checklist</h5>
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-group">
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        Waiver Signatures
+                                        {% set signed = booking.riders|selectattr('waiver_signed')|list|length %}
+                                        {% if signed == booking.total_riders %}
+                                            <span class="badge bg-success">✅ Complete ({{ signed }}/{{ booking.total_riders }})</span>
+                                        {% else %}
+                                            <span class="badge bg-warning">⏳ Pending ({{ signed }}/{{ booking.total_riders }})</span>
+                                        {% endif %}
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        Card on File
+                                        {% if booking.payment_status == 'completed' %}
+                                            <span class="badge bg-success">✅ Complete</span>
+                                        {% elif booking.payment_status == 'pending' %}
+                                            <span class="badge bg-warning">⏳ Pending</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">❌ Not Set</span>
+                                        {% endif %}
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        Admin Review
+                                        {% if booking.status == 'confirmed' %}
+                                            <span class="badge bg-success">✅ Complete</span>
+                                        {% else %}
+                                            <span class="badge bg-warning">⏳ Pending</span>
+                                        {% endif %}
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Rest of your template... -->
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <h5>Ride Details</h5>
+                        <table class="table table-sm">
+                            <tr>
+                                <th>Ride:</th>
+                                <td>{{ booking.ride.title }}</td>
+                            </tr>
+                            <tr>
+                                <th>Date:</th>
+                                <td>{{ booking.ride.date.strftime('%A, %B %d, %Y') }}</td>
+                            </tr>
+                            <tr>
+                                <th>Time:</th>
+                                <td>{{ booking.ride.time.strftime('%I:%M %p') }}</td>
+                            </tr>
+                            <tr>
+                                <th>Duration:</th>
+                                <td>{{ booking.ride.duration }} hours</td>
+                            </tr>
+                        </table>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h5>Booking Details</h5>
+                        <table class="table table-sm">
+                            <tr>
+                                <th>Name:</th>
+                                <td>{{ booking.customer_name }}</td>
+                            </tr>
+                            <tr>
+                                <th>Email:</th>
+                                <td>{{ booking.customer_email }}</td>
+                            </tr>
+                            <tr>
+                                <th>Phone:</th>
+                                <td>{{ booking.customer_phone }}</td>
+                            </tr>
+                            <tr>
+                                <th>Total Riders:</th>
+                                <td>{{ booking.total_riders }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Riders Section -->
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <h5>Rider Information</h5>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Name</th>
+                                        <th>Age Group</th>
+                                        <th>Experience</th>
+                                        <th>Waiver Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for rider in booking.riders %}
+                                    <tr>
+                                        <td>{{ loop.index }}</td>
+                                        <td>{{ rider.name }}</td>
+                                        <td>{{ 'Adult (18+)' if rider.age_group == 'adult' else 'Child (Under 18)' }}</td>
+                                        <td>{{ rider.experience_level|replace('_', ' ')|title }}</td>
+                                        <td>
+                                            {% if rider.waiver_signed %}
+                                                <span class="badge bg-success">Signed</span>
+                                            {% else %}
+                                                <a href="{{ url_for('sign_waiver', reference=booking.booking_reference, rider_id=rider.id) }}" class="btn btn-sm btn-warning">Sign Waiver</a>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Next Steps -->
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        {% if booking.status == 'pending' %}
+                        <div class="alert alert-info">
+                            <h5>📋 Required Actions:</h5>
+                            <ol class="mb-0">
+                                <li><strong>Sign Waivers:</strong> Click the "Sign Waiver" buttons above for each rider.</li>
+                                <li><strong>Set Up Card:</strong> Check your email for a link to put a card on file for cancellation fees.</li>
+                                <li><strong>Wait for Confirmation:</strong> An admin will review and confirm your booking once all requirements are met.</li>
+                            </ol>
+                        </div>
+                        {% elif booking.status == 'confirmed' %}
+                        <div class="alert alert-success">
+                            <h5>📋 Next Steps:</h5>
+                            <ol class="mb-0">
+                                <li><strong>Arrival:</strong> Please arrive 15 minutes before your scheduled ride time.</li>
+                                <li><strong>What to Bring:</strong> Closed-toe shoes, long pants, water bottle.</li>
+                            </ol>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-md-12 text-center">
+                        <a href="{{ url_for('calendar') }}" class="btn btn-primary">Browse More Rides</a>
+                        <a href="{{ url_for('customer_dashboard') }}" class="btn btn-secondary">Back to My Bookings</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
