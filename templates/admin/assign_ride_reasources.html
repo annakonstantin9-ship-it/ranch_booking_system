@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid mt-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>🐴 Assign Resources — {{ ride.title }}</h2>
+    <a href="{{ url_for('ride_detail', ride_id=ride.id) }}" class="btn btn-outline-secondary">← Back to Ride</a>
+  </div>
+
+  <div class="alert alert-info">
+    <strong>{{ ride.date.strftime('%A, %B %d, %Y') }}</strong> &nbsp;|&nbsp;
+    {{ ride.time.strftime('%I:%M %p') }} &nbsp;|&nbsp;
+    {{ ride.duration }}h &nbsp;|&nbsp;
+    {{ ride.current_bookings }} / {{ ride.max_participants }} riders booked
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}<div class="alert alert-{{ cat }}">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+
+  <div class="row">
+    <!-- ── LEFT: Horses ── -->
+    <div class="col-md-6">
+      <div class="card mb-4">
+        <div class="card-header bg-success text-white d-flex justify-content-between">
+          <span>🐴 Horse Assignments ({{ horse_assignments|length }} assigned)</span>
+          <form method="POST" class="d-inline">
+            <input type="hidden" name="action" value="auto_plan">
+            <button class="btn btn-sm btn-light">⚡ Auto-Plan</button>
+          </form>
+        </div>
+        <div class="card-body">
+
+          <!-- Current assignments -->
+          {% if horse_assignments %}
+          <table class="table table-sm table-bordered mb-3">
+            <thead>
+              <tr>
+                <th>Horse</th>
+                <th>Rider</th>
+                <th>Hours</th>
+                <th>Notes</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for a in horse_assignments %}
+              <tr>
+                <td>{{ a.horse.name }}</td>
+                <td>{{ a.rider.name if a.rider else '—' }}</td>
+                <td>{{ a.ride.duration }}h</td>
+                <td>{{ a.notes or '—' }}</td>
+                <td>
+                  <form method="POST">
+                    <input type="hidden" name="action" value="remove_horse">
+                    <input type="hidden" name="assignment_id" value="{{ a.id }}">
+                    <button class="btn btn-xs btn-outline-danger btn-sm" title="Remove assignment">✕</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% endif %}
+
+          <!-- Assign horse form -->
+          <form method="POST" class="border rounded p-3 bg-light">
+            <input type="hidden" name="action" value="assign_horse">
+            <div class="mb-2">
+              <label class="form-label fw-bold">Assign Horse</label>
+              <select name="horse_id" class="form-select form-select-sm" required>
+                <option value="">— Select horse —</option>
+                {% for h in avail_horses %}
+                <option value="{{ h.id }}" {{ 'selected' if h.id in assigned_horse_ids }}>
+                  {{ h.name }} ({{ h.max_hours_per_day }}h/day) {{ '✓ assigned' if h.id in assigned_horse_ids else '' }}
+                </option>
+                {% endfor %}
+                {% if unavail_horses %}
+                <optgroup label="── Unavailable today ──">
+                  {% for h in unavail_horses %}
+                  <option value="" disabled>{{ h.name }} (unavailable)</option>
+                  {% endfor %}
+                </optgroup>
+                {% endif %}
+              </select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Assign to Rider (optional)</label>
+              <select name="rider_id" class="form-select form-select-sm">
+                <option value="">— No specific rider —</option>
+                {% for r in riders %}
+                <option value="{{ r.id }}">{{ r.name }} ({{ r.experience_level }})</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-2">
+              <input type="text" name="notes" class="form-control form-control-sm" placeholder="Notes (optional)">
+            </div>
+            <button type="submit" class="btn btn-success btn-sm">Assign Horse</button>
+          </form>
+
+          {% if unavail_horses %}
+          <div class="mt-3">
+            <small class="text-danger">
+              <strong>Unavailable today:</strong>
+              {% for h in unavail_horses %}{{ h.name }}{% if not loop.last %}, {% endif %}{% endfor %}
+            </small>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- ── RIGHT: Guides ── -->
+    <div class="col-md-6">
+      <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+          🤠 Guide Assignments ({{ guide_assignments|length }} assigned)
+        </div>
+        <div class="card-body">
+
+          {% if guide_assignments %}
+          <table class="table table-sm table-bordered mb-3">
+            <thead>
+              <tr>
+                <th>Guide</th>
+                <th>Role</th>
+                <th>Max Riders</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for a in guide_assignments %}
+              <tr>
+                <td>{{ a.guide.name }}</td>
+                <td>{{ 'Lead' if a.is_lead else 'Assistant' }}</td>
+                <td>{{ a.guide.max_riders }}</td>
+                <td>
+                  <form method="POST">
+                    <input type="hidden" name="action" value="remove_guide">
+                    <input type="hidden" name="assignment_id" value="{{ a.id }}">
+                    <button class="btn btn-sm btn-outline-danger">✕</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% endif %}
+
+          <!-- Assign guide form -->
+          <form method="POST" class="border rounded p-3 bg-light">
+            <input type="hidden" name="action" value="assign_guide">
+            <div class="mb-2">
+              <label class="form-label fw-bold">Assign Guide</label>
+              <select name="guide_id" class="form-select form-select-sm" required>
+                <option value="">— Select guide —</option>
+                {% for g in avail_guides %}
+                <option value="{{ g.id }}">{{ g.name }} (max {{ g.max_riders }} riders)</option>
+                {% endfor %}
+                {% if unavail_guides %}
+                <optgroup label="── Unavailable ──">
+                  {% for g in unavail_guides %}
+                  <option value="" disabled>{{ g.name }} (unavailable)</option>
+                  {% endfor %}
+                </optgroup>
+                {% endif %}
+              </select>
+            </div>
+            <div class="mb-2">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="is_lead" value="1" id="isLead" checked>
+                <label class="form-check-label" for="isLead">Lead guide</label>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Assign Guide</button>
+          </form>
+
+          {% if unavail_guides %}
+          <div class="mt-3">
+            <small class="text-danger">
+              <strong>Unavailable:</strong>
+              {% for g in unavail_guides %}{{ g.name }}{% if not loop.last %}, {% endif %}{% endfor %}
+            </small>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div><!-- /row -->
+
+  <!-- Rider summary -->
+  {% if riders %}
+  <div class="card mt-3">
+    <div class="card-header bg-secondary text-white">Riders Needing Horses ({{ riders|length }})</div>
+    <div class="card-body p-0">
+      <table class="table table-sm mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Name</th>
+            <th>Experience</th>
+            <th>Weight</th>
+            <th>Horse Assigned</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in riders %}
+          {% set assignment = horse_assignments | selectattr('rider_id', 'equalto', r.id) | first | default(none) %}
+          <tr class="{{ 'table-success' if assignment else '' }}">
+            <td>{{ r.name }}</td>
+            <td>{{ r.experience_level }}</td>
+            <td>{{ r.weight_lbs or (r.weight_kg|string + 'kg') if (r.weight_lbs or r.weight_kg) else '—' }}</td>
+            <td>
+              {% if assignment %}
+                {{ assignment.horse.name }}
+              {% else %}
+                <span class="text-warning">⚠️ Not assigned</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Daily hours summary for horses -->
+  {% if horse_assignments %}
+  <div class="card mt-3">
+    <div class="card-header bg-info text-white">🐴 Daily Hours Summary</div>
+    <div class="card-body">
+      <div class="row">
+        {% set horse_hours = {} %}
+        {% for a in horse_assignments %}
+          {% if a.horse_id not in horse_hours %}
+            {% set _ = horse_hours.update({a.horse_id: {'name': a.horse.name, 'hours': 0, 'limit': a.horse.max_hours_per_day}}) %}
+          {% endif %}
+          {% set _ = horse_hours[a.horse_id].update({'hours': horse_hours[a.horse_id].hours + a.ride.duration}) %}
+        {% endfor %}
+        
+        {% for horse_id, data in horse_hours.items() %}
+        <div class="col-md-3 mb-2">
+          <div class="card">
+            <div class="card-body py-2">
+              <strong>{{ data.name }}</strong><br>
+              <span class="{% if data.hours > data.limit %}text-danger fw-bold{% else %}text-success{% endif %}">
+                {{ data.hours }} / {{ data.limit }} hours
+              </span>
+              {% if data.hours > data.limit %}
+                <br><small class="text-danger">⚠️ Over limit!</small>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

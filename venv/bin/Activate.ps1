@@ -1,3 +1,4 @@
+<#Activate.ps1#>
 <#
 .Synopsis
 Activate a Python virtual environment for the current PowerShell session.

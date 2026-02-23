@@ -1,3 +1,4 @@
+# email_service
 from flask_mail import Mail, Message
 from flask import current_app, render_template
 from threading import Thread

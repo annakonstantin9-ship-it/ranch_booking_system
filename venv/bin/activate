@@ -1,3 +1,4 @@
+# activate
 # This file must be used with "source bin/activate" *from bash*
 # you cannot run it directly
 
@@ -35,7 +36,7 @@ deactivate () {
 # unset irrelevant variables
 deactivate nondestructive
 
-VIRTUAL_ENV=/Users/air/Desktop/Python/Notes/Notes_in_School/ranch_booking_system/venv
+VIRTUAL_ENV=/Users/air/Desktop/Python/Projects/ranch_booking_system/venv
 export VIRTUAL_ENV
 
 _OLD_VIRTUAL_PATH="$PATH"

@@ -1,0 +1,107 @@
+<!--guide_schedule.html-->
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4" style="max-width:700px">
+  <h2>📅 Schedule for {{ guide.name }}</h2>
+  <a href="{{ url_for('manage_guides') }}" class="btn btn-sm btn-outline-secondary mb-3">← Back to Guides</a>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}<div class="alert alert-{{ cat }}">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+
+  <div class="card mb-4">
+    <div class="card-header bg-secondary text-white">Mark Availability</div>
+    <div class="card-body">
+      <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="row align-items-end">
+          <div class="col-md-4 mb-3">
+            {{ form.date.label(class="form-label") }}
+            {{ form.date(class="form-control", type="date") }}
+            {% if form.date.errors %}
+              <div class="text-danger">
+                {% for error in form.date.errors %}
+                  <small>{{ error }}</small>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+          <div class="col-md-4 mb-3 pt-4">
+            <div class="form-check form-switch mt-1">
+              {{ form.is_available(class="form-check-input", role="switch", id="isAvailable") }}
+              <label class="form-check-label" for="isAvailable">Available</label>
+            </div>
+            {% if form.is_available.errors %}
+              <div class="text-danger">
+                {% for error in form.is_available.errors %}
+                  <small>{{ error }}</small>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+          <div class="col-md-4 mb-3">
+            {{ form.reason.label(class="form-label") }}
+            {{ form.reason(class="form-control", placeholder="e.g., Day off, Training") }}
+            {% if form.reason.errors %}
+              <div class="text-danger">
+                {% for error in form.reason.errors %}
+                  <small>{{ error }}</small>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Schedule</button>
+      </form>
+    </div>
+  </div>
+
+  <h5>Upcoming Schedule</h5>
+  <div class="table-responsive">
+    <table class="table table-bordered">
+      <thead class="table-light">
+        <tr>
+          <th>Date</th>
+          <th>Status</th>
+          <th>Reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in upcoming %}
+        <tr class="{{ 'table-danger' if not s.is_available else 'table-success' }}">
+          <td>{{ s.date.strftime('%a, %b %d, %Y') }}</td>
+          <td>
+            {% if s.is_available %}
+              <span class="badge bg-success">✅ Available</span>
+            {% else %}
+              <span class="badge bg-danger">❌ Unavailable</span>
+            {% endif %}
+          </td>
+          <td>{{ s.reason or '—' }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="3" class="text-center text-muted py-4">
+            No schedule overrides set. Guide follows default availability.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Current default status -->
+  <div class="card mt-3">
+    <div class="card-body">
+      <p class="mb-0">
+        <strong>Default status:</strong>
+        {% if guide.is_active %}
+          <span class="badge bg-success">Active (available by default)</span>
+        {% else %}
+          <span class="badge bg-secondary">Inactive (unavailable by default)</span>
+        {% endif %}
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,690 @@
+<!-- ============================================================
+     templates/admin/time_slots.html
+     ============================================================ -->
+     {% extends "base.html" %}
+     {% block content %}
+     <div class="container-fluid mt-4">
+       <div class="d-flex justify-content-between align-items-center mb-3">
+         <h2>⏰ Time Slots</h2>
+         <a href="{{ url_for('add_time_slot') }}" class="btn btn-primary">+ Add Slot</a>
+       </div>
+     
+       {% with messages = get_flashed_messages(with_categories=true) %}
+         {% for cat, msg in messages %}
+           <div class="alert alert-{{ cat }}">{{ msg }}</div>
+         {% endfor %}
+       {% endwith %}
+     
+       <div class="card">
+         <div class="card-body p-0">
+           <table class="table table-hover mb-0">
+             <thead class="table-dark">
+               <tr><th>Label</th><th>Start Time</th><th>Duration</th><th>Order</th><th>Status</th><th>Actions</th></tr>
+             </thead>
+             <tbody>
+               {% for slot in slots %}
+               <tr>
+                 <td>{{ slot.label }}</td>
+                 <td>{{ slot.start_time.strftime('%I:%M %p') }}</td>
+                 <td>{{ slot.duration }}h</td>
+                 <td>{{ slot.sort_order }}</td>
+                 <td>
+                   {% if slot.is_active %}
+                     <span class="badge bg-success">Active</span>
+                   {% else %}
+                     <span class="badge bg-secondary">Inactive</span>
+                   {% endif %}
+                 </td>
+                 <td>
+                   <a href="{{ url_for('edit_time_slot', slot_id=slot.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                   <form method="POST" action="{{ url_for('toggle_time_slot', slot_id=slot.id) }}" class="d-inline">
+                     <button class="btn btn-sm btn-outline-warning">{{ 'Deactivate' if slot.is_active else 'Activate' }}</button>
+                   </form>
+                   <form method="POST" action="{{ url_for('delete_time_slot', slot_id=slot.id) }}" class="d-inline"
+                         onsubmit="return confirm('Delete this time slot?')">
+                     <button class="btn btn-sm btn-outline-danger">Delete</button>
+                   </form>
+                 </td>
+               </tr>
+               {% else %}
+               <tr><td colspan="6" class="text-center text-muted py-4">No time slots yet.</td></tr>
+               {% endfor %}
+             </tbody>
+           </table>
+         </div>
+       </div>
+     </div>
+     {% endblock %}
+     
+     
+     <!-- ============================================================
+          templates/admin/time_slot_form.html
+          ============================================================ -->
+     <!-- SAVE AS: templates/admin/time_slot_form.html -->
+     {% extends "base.html" %}
+     {% block content %}
+     <div class="container mt-4" style="max-width:600px">
+       <h2>{{ 'Edit' if mode == 'edit' else 'Add' }} Time Slot</h2>
+       <div class="card">
+         <div class="card-body">
+           <form method="POST">
+             {{ form.hidden_tag() }}
+             <div class="mb-3">
+               {{ form.label.label(class="form-label") }}
+               {{ form.label(class="form-control") }}
+             </div>
+             <div class="mb-3">
+               {{ form.start_time.label(class="form-label") }}
+               {{ form.start_time(class="form-control", type="time") }}
+             </div>
+             <div class="mb-3">
+               {{ form.duration.label(class="form-label") }}
+               {{ form.duration(class="form-control", step="0.5") }}
+             </div>
+             <div class="mb-3">
+               {{ form.sort_order.label(class="form-label") }}
+               {{ form.sort_order(class="form-control") }}
+               <small class="text-muted">Lower number = shown first</small>
+             </div>
+             <button type="submit" class="btn btn-primary">Save</button>
+             <a href="{{ url_for('manage_time_slots') }}" class="btn btn-secondary">Cancel</a>
+           </form>
+         </div>
+       </div>
+     </div>
+     {% endblock %}
+     
+     
+     <!-- ============================================================
+          templates/admin/horses.html
+          ============================================================ -->
+     <!-- SAVE AS: templates/admin/horses.html -->
+     {% extends "base.html" %}
+     {% block content %}
+     <div class="container-fluid mt-4">
+       <div class="d-flex justify-content-between align-items-center mb-3">
+         <h2>🐴 Horse Roster</h2>
+         <a href="{{ url_for('add_horse') }}" class="btn btn-primary">+ Add Horse</a>
+       </div>
+     
+       {% with messages = get_flashed_messages(with_categories=true) %}
+         {% for cat, msg in messages %}<div class="alert alert-{{ cat }}">{{ msg }}</div>{% endfor %}
+       {% endwith %}
+     
+       <!-- Quick date availability checker -->
+       <div class="card mb-3">
+         <div class="card-body py-2">
+           <div class="row align-items-center">
+             <div class="col-auto"><strong>Check availability on:</strong></div>
+             <div class="col-auto">
+               <input type="date" id="checkDate" class="form-control form-control-sm"
+                      value="{{ today.isoformat() }}">
+             </div>
+             <div class="col-auto">
+               <button class="btn btn-sm btn-outline-primary" onclick="checkAvailability()">Check</button>
+             </div>
+           </div>
+         </div>
+       </div>
+     
+       <div class="row" id="horseCards">
+         {% for horse in horses %}
+         <div class="col-md-4 mb-3 horse-card" data-horse-id="{{ horse.id }}">
+           <div class="card h-100 border-{{ 'success' if horse._today_available else 'danger' }}">
+             <div class="card-header d-flex justify-content-between align-items-center
+                         bg-{{ 'success' if horse._today_available else 'danger' }} text-white">
+               <strong>{{ horse.name }}</strong>
+               <span class="badge bg-light text-dark">
+                 {{ '✅ Available' if horse._today_available else '❌ Unavailable' }}
+               </span>
+             </div>
+             <div class="card-body">
+               <p class="mb-1"><strong>Breed:</strong> {{ horse.breed or '—' }}</p>
+               <p class="mb-1"><strong>Color:</strong> {{ horse.color or '—' }}</p>
+               <p class="mb-1"><strong>Age:</strong> {{ horse.age or '—' }}</p>
+               <p class="mb-1"><strong>Weight limit:</strong> {{ horse.weight_limit_lbs or '—' }} lbs</p>
+               <p class="mb-1"><strong>Suitable for:</strong> {{ horse.experience_level }}</p>
+               {% if horse.notes %}
+               <p class="mb-0 text-muted small">{{ horse.notes }}</p>
+               {% endif %}
+             </div>
+             <div class="card-footer d-flex gap-1 flex-wrap">
+               <a href="{{ url_for('edit_horse', horse_id=horse.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+               <a href="{{ url_for('horse_schedule', horse_id=horse.id) }}" class="btn btn-sm btn-outline-info">Schedule</a>
+               <form method="POST" action="{{ url_for('toggle_horse', horse_id=horse.id) }}" class="d-inline">
+                 <button class="btn btn-sm btn-outline-{{ 'warning' if horse.is_active else 'success' }}">
+                   {{ 'Deactivate' if horse.is_active else 'Activate' }}
+                 </button>
+               </form>
+             </div>
+           </div>
+         </div>
+         {% else %}
+         <div class="col"><p class="text-muted">No horses added yet.</p></div>
+         {% endfor %}
+       </div>
+     </div>
+     
+     <script>
+     function checkAvailability() {
+       const d = document.getElementById('checkDate').value;
+       fetch(`/api/horses/available?date=${d}`)
+         .then(r => r.json())
+         .then(data => {
+           data.forEach(horse => {
+             const card = document.querySelector(`.horse-card[data-horse-id="${horse.id}"]`);
+             if (!card) return;
+             const header = card.querySelector('.card-header');
+             const badge  = card.querySelector('.badge');
+             header.className = `card-header d-flex justify-content-between align-items-center bg-${horse.available ? 'success' : 'danger'} text-white`;
+             badge.textContent = horse.available ? '✅ Available' : `❌ ${horse.reason || 'Unavailable'}`;
+           });
+         });
+     }
+     </script>
+     {% endblock %}
+     
+     
+     <!-- ============================================================
+          templates/admin/horse_form.html
+          ============================================================ -->
+     <!-- SAVE AS: templates/admin/horse_form.html -->
+     {% extends "base.html" %}
+     {% block content %}
+     <div class="container mt-4" style="max-width:700px">
+       <h2>{{ 'Edit' if mode == 'edit' else 'Add' }} Horse</h2>
+       <div class="card">
+         <div class="card-body">
+           <form method="POST">
+             {{ form.hidden_tag() }}
+             <div class="row">
+               <div class="col-md-6 mb-3">
+                 {{ form.name.label(class="form-label") }}
+                 {{ form.name(class="form-control") }}
+               </div>
+               <div class="col-md-6 mb-3">
+                 {{ form.breed.label(class="form-label") }}
+                 {{ form.breed(class="form-control") }}
+               </div>
+               <div class="col-md-4 mb-3">
+                 {{ form.color.label(class="form-label") }}
+                 {{ form.color(class="form-control") }}
+               </div>
+               <div class="col-md-4 mb-3">
+                 {{ form.age.label(class="form-label") }}
+                 {{ form.age(class="form-control") }}
+               </div>
+               <div class="col-md-4 mb-3">
+                 {{ form.height_hands.label(class="form-label") }}
+                 {{ form.height_hands(class="form-control", step="0.1") }}
+               </div>
+               <div class="col-md-6 mb-3">
+                 {{ form.weight_limit_lbs.label(class="form-label") }}
+                 {{ form.weight_limit_lbs(class="form-control") }}
+               </div>
+               <div class="col-md-6 mb-3">
+                 {{ form.experience_level.label(class="form-label") }}
+                 {{ form.experience_level(class="form-select") }}
+               </div>
+               <div class="col-12 mb-3">
+                 {{ form.notes.label(class="form-label") }}
+                 {{ form.notes(class="form-control", rows=3) }}
+               </div>
+             </div>
+             <button type="submit" class="btn btn-primary">Save</button>
+             <a href="{{ url_for('manage_horses') }}" class="btn btn-secondary">Cancel</a>
+           </form>
+         </div>
+       </div>
+     </div>
+     {% endblock %}
+     
+     
+     <!-- ============================================================
+          templates/admin/horse_schedule.html
+          ============================================================ -->
+     <!-- SAVE AS: templates/admin/horse_schedule.html -->
+     {% extends "base.html" %}
+     {% block content %}
+     <div class="container mt-4" style="max-width:700px">
+       <h2>📅 Schedule for {{ horse.name }}</h2>
+       <a href="{{ url_for('manage_horses') }}" class="btn btn-sm btn-outline-secondary mb-3">← Back to Horses</a>
+     
+       {% with messages = get_flashed_messages(with_categories=true) %}
+         {% for cat, msg in messages %}<div class="alert alert-{{ cat }}">{{ msg }}</div>{% endfor %}
+       {% endwith %}
+     
+       <div class="card mb-4">
+         <div class="card-header bg-secondary text-white">Mark Availability</div>
+         <div class="card-body">
+           <form method="POST">
+             {{ form.hidden_tag() }}
+             <div class="row align-items-end">
+               <div class="col-md-4 mb-3">
+                 {{ form.date.label(class="form-label") }}
+                 {{ form.date(class="form-control", type="date") }}
+               </div>
+               <div class="col-md-4 mb-3 pt-4">
+                 <div class="form-check form-switch mt-1">
+                   {{ form.is_available(class="form-check-input", role="switch", id="isAvailable") }}
+                   <label class="form-check-label" for="isAvailable">Available</label>
+                 </div>
+               </div>
+               <div class="col-md-4 mb-3">
+                 {{ form.reason.label(class="form-label") }}
+                 {{ form.reason(class="form-control", placeholder="e.g. Vet appointment") }}
+               </div>
+             </div>
+             <button type="submit" class="btn btn-primary">Save</button>
+           </form>
+         </div>
+       </div>
+     
+       <h5>Upcoming Schedule Overrides</h5>
+       <table class="table table-bordered table-sm">
+         <thead class="table-light">
+           <tr><th>Date</th><th>Status</th><th>Reason</th></tr>
+         </thead>
+         <tbody>
+           {% for s in upcoming %}
+           <tr class="{{ 'table-danger' if not s.is_available else 'table-success' }}">
+             <td>{{ s.date.strftime('%a %b %d, %Y') }}</td>
+             <td>{{ '✅ Available' if s.is_available else '❌ Unavailable' }}</td>
+             <td>{{ s.reason or '—' }}</td>
+           </tr>
+           {% else %}
+           <tr><td colspan="3" class="text-muted text-center">No overrides set — horse follows default active status.</td></tr>
+           {% endfor %}
+         </tbody>
+       </table>
+     </div>
+     {% endblock %}
+     
+     
+     <!-- ============================================================
+          templates/admin/guides.html
+          ============================================================ -->
+     <!-- SAVE AS: templates/admin/guides.html -->
+     {% extends "base.html" %}
+     {% block content %}
+     <div class="container-fluid mt-4">
+       <div class="d-flex justify-content-between align-items-center mb-3">
+         <h2>🤠 Trail Guides</h2>
+         <a href="{{ url_for('add_guide') }}" class="btn btn-primary">+ Add Guide</a>
+       </div>
+     
+       {% with messages = get_flashed_messages(with_categories=true) %}
+         {% for cat, msg in messages %}<div class="alert alert-{{ cat }}">{{ msg }}</div>{% endfor %}
+       {% endwith %}
+     
+       <div class="card mb-3">
+         <div class="card-body py-2">
+           <div class="row align-items-center">
+             <div class="col-auto"><strong>Check availability on:</strong></div>
+             <div class="col-auto">
+               <input type="date" id="checkDate" class="form-control form-control-sm" value="{{ today.isoformat() }}">
+             </div>
+             <div class="col-auto">
+               <button class="btn btn-sm btn-outline-primary" onclick="checkAvailability()">Check</button>
+             </div>
+           </div>
+         </div>
+       </div>
+     
+       <table class="table table-hover">
+         <thead class="table-dark">
+           <tr><th>Name</th><th>Phone</th><th>Email</th><th>Cert</th><th>Max Riders</th><th>Today</th><th>Actions</th></tr>
+         </thead>
+         <tbody>
+           {% for guide in guides %}
+           <tr class="guide-row" data-guide-id="{{ guide.id }}">
+             <td><strong>{{ guide.name }}</strong></td>
+             <td>{{ guide.phone or '—' }}</td>
+             <td>{{ guide.email or '—' }}</td>
+             <td>{{ guide.cert_level or '—' }}</td>
+             <td>{{ guide.max_riders }}</td>
+             <td class="avail-cell">
+               {% if guide._today_available %}
+                 <span class="badge bg-success">✅ Available</span>
+               {% else %}
+                 <span class="badge bg-danger">❌ Unavailable</span>
+               {% endif %}
+             </td>
+             <td>
+               <a href="{{ url_for('edit_guide', guide_id=guide.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+               <a href="{{ url_for('guide_schedule', guide_id=guide.id) }}" class="btn btn-sm btn-outline-info">Schedule</a>
+               <form method="POST" action="{{ url_for('toggle_guide', guide_id=guide.id) }}" class="d-inline">
+                 <button class="btn btn-sm btn-outline-{{ 'warning' if guide.is_active else 'success' }}">
+                   {{ 'Deactivate' if guide.is_active else 'Activate' }}
+                 </button>
+               </form>
+             </td>
+           </tr>
+           {% else %}
+           <tr><td colspan="7" class="text-center text-muted">No guides added yet.</td></tr>
+           {% endfor %}
+         </tbody>
+       </table>
+     </div>
+     
+     <script>
+     function checkAvailability() {
+       const d = document.getElementById('checkDate').value;
+       fetch(`/api/guides/available?date=${d}`)
+         .then(r => r.json())
+         .then(data => {
+           data.forEach(guide => {
+             const row  = document.querySelector(`.guide-row[data-guide-id="${guide.id}"]`);
+             if (!row) return;
+             const cell = row.querySelector('.avail-cell');
+             cell.innerHTML = guide.available
+               ? '<span class="badge bg-success">✅ Available</span>'
+               : `<span class="badge bg-danger">❌ ${guide.reason || 'Unavailable'}</span>`;
+           });
+         });
+     }
+     </script>
+     {% endblock %}
+     
+     
+     <!-- ============================================================
+          templates/admin/guide_form.html
+          ============================================================ -->
+     <!-- SAVE AS: templates/admin/guide_form.html -->
+     {% extends "base.html" %}
+     {% block content %}
+     <div class="container mt-4" style="max-width:600px">
+       <h2>{{ 'Edit' if mode == 'edit' else 'Add' }} Guide</h2>
+       <div class="card">
+         <div class="card-body">
+           <form method="POST">
+             {{ form.hidden_tag() }}
+             <div class="mb-3">{{ form.name.label(class="form-label") }}{{ form.name(class="form-control") }}</div>
+             <div class="row">
+               <div class="col-md-6 mb-3">{{ form.phone.label(class="form-label") }}{{ form.phone(class="form-control") }}</div>
+               <div class="col-md-6 mb-3">{{ form.email.label(class="form-label") }}{{ form.email(class="form-control") }}</div>
+             </div>
+             <div class="row">
+               <div class="col-md-6 mb-3">{{ form.cert_level.label(class="form-label") }}{{ form.cert_level(class="form-control") }}</div>
+               <div class="col-md-6 mb-3">{{ form.max_riders.label(class="form-label") }}{{ form.max_riders(class="form-control") }}</div>
+             </div>
+             <div class="mb-3">{{ form.notes.label(class="form-label") }}{{ form.notes(class="form-control", rows=3) }}</div>
+             <button type="submit" class="btn btn-primary">Save</button>
+             <a href="{{ url_for('manage_guides') }}" class="btn btn-secondary">Cancel</a>
+           </form>
+         </div>
+       </div>
+     </div>
+     {% endblock %}
+     
+     
+     <!-- ============================================================
+          templates/admin/guide_schedule.html
+          ============================================================ -->
+     <!-- SAVE AS: templates/admin/guide_schedule.html -->
+     {% extends "base.html" %}
+     {% block content %}
+     <div class="container mt-4" style="max-width:700px">
+       <h2>📅 Schedule for {{ guide.name }}</h2>
+       <a href="{{ url_for('manage_guides') }}" class="btn btn-sm btn-outline-secondary mb-3">← Back to Guides</a>
+     
+       {% with messages = get_flashed_messages(with_categories=true) %}
+         {% for cat, msg in messages %}<div class="alert alert-{{ cat }}">{{ msg }}</div>{% endfor %}
+       {% endwith %}
+     
+       <div class="card mb-4">
+         <div class="card-header bg-secondary text-white">Mark Availability</div>
+         <div class="card-body">
+           <form method="POST">
+             {{ form.hidden_tag() }}
+             <div class="row align-items-end">
+               <div class="col-md-4 mb-3">
+                 {{ form.date.label(class="form-label") }}
+                 {{ form.date(class="form-control", type="date") }}
+               </div>
+               <div class="col-md-4 mb-3 pt-4">
+                 <div class="form-check form-switch mt-1">
+                   {{ form.is_available(class="form-check-input", role="switch", id="isAvailable") }}
+                   <label class="form-check-label" for="isAvailable">Available</label>
+                 </div>
+               </div>
+               <div class="col-md-4 mb-3">
+                 {{ form.reason.label(class="form-label") }}
+                 {{ form.reason(class="form-control") }}
+               </div>
+             </div>
+             <button type="submit" class="btn btn-primary">Save</button>
+           </form>
+         </div>
+       </div>
+     
+       <h5>Upcoming Schedule Overrides</h5>
+       <table class="table table-bordered table-sm">
+         <thead class="table-light">
+           <tr><th>Date</th><th>Status</th><th>Reason</th></tr>
+         </thead>
+         <tbody>
+           {% for s in upcoming %}
+           <tr class="{{ 'table-danger' if not s.is_available else 'table-success' }}">
+             <td>{{ s.date.strftime('%a %b %d, %Y') }}</td>
+             <td>{{ '✅ Available' if s.is_available else '❌ Unavailable' }}</td>
+             <td>{{ s.reason or '—' }}</td>
+           </tr>
+           {% else %}
+           <tr><td colspan="3" class="text-muted text-center">No overrides set.</td></tr>
+           {% endfor %}
+         </tbody>
+       </table>
+     </div>
+     {% endblock %}
+     
+     
+     <!-- ============================================================
+          templates/admin/assign_ride_resources.html
+          ============================================================ -->
+     <!-- SAVE AS: templates/admin/assign_ride_resources.html -->
+     {% extends "base.html" %}
+     {% block content %}
+     <div class="container-fluid mt-4">
+     
+       <div class="d-flex justify-content-between align-items-center mb-3">
+         <h2>🐴 Assign Resources — {{ ride.title }}</h2>
+         <a href="{{ url_for('ride_detail', ride_id=ride.id) }}" class="btn btn-outline-secondary">← Back to Ride</a>
+       </div>
+     
+       <div class="alert alert-info">
+         <strong>{{ ride.date.strftime('%A, %B %d, %Y') }}</strong> &nbsp;|&nbsp;
+         {{ ride.time.strftime('%I:%M %p') }} &nbsp;|&nbsp;
+         {{ ride.duration }}h &nbsp;|&nbsp;
+         {{ ride.current_bookings }} / {{ ride.max_participants }} riders booked
+       </div>
+     
+       {% with messages = get_flashed_messages(with_categories=true) %}
+         {% for cat, msg in messages %}<div class="alert alert-{{ cat }}">{{ msg }}</div>{% endfor %}
+       {% endwith %}
+     
+       <div class="row">
+     
+         <!-- ── LEFT: Horses ── -->
+         <div class="col-md-6">
+           <div class="card mb-4">
+             <div class="card-header bg-success text-white d-flex justify-content-between">
+               <span>🐴 Horse Assignments ({{ horse_assignments|length }} assigned)</span>
+               <form method="POST" class="d-inline">
+                 <input type="hidden" name="action" value="auto_plan">
+                 <button class="btn btn-sm btn-light">⚡ Auto-Plan</button>
+               </form>
+             </div>
+             <div class="card-body">
+     
+               <!-- Current assignments -->
+               {% if horse_assignments %}
+               <table class="table table-sm table-bordered mb-3">
+                 <thead><tr><th>Horse</th><th>Rider</th><th>Notes</th><th></th></tr></thead>
+                 <tbody>
+                   {% for a in horse_assignments %}
+                   <tr>
+                     <td>{{ a.horse.name }}</td>
+                     <td>{{ a.rider.name if a.rider else '—' }}</td>
+                     <td>{{ a.notes or '—' }}</td>
+                     <td>
+                       <form method="POST">
+                         <input type="hidden" name="action" value="remove_horse">
+                         <input type="hidden" name="assignment_id" value="{{ a.id }}">
+                         <button class="btn btn-xs btn-outline-danger btn-sm">✕</button>
+                       </form>
+                     </td>
+                   </tr>
+                   {% endfor %}
+                 </tbody>
+               </table>
+               {% endif %}
+     
+               <!-- Assign horse form -->
+               <form method="POST" class="border rounded p-3 bg-light">
+                 <input type="hidden" name="action" value="assign_horse">
+                 <div class="mb-2">
+                   <label class="form-label fw-bold">Assign Horse</label>
+                   <select name="horse_id" class="form-select form-select-sm" required>
+                     <option value="">— Select horse —</option>
+                     {% for h in avail_horses %}
+                     <option value="{{ h.id }}" {{ 'selected' if h.id in assigned_horse_ids }}>
+                       {{ h.name }} (max {{ h.weight_limit_lbs }}lbs, {{ h.experience_level }})
+                       {{ '✓ assigned' if h.id in assigned_horse_ids else '' }}
+                     </option>
+                     {% endfor %}
+                     {% if unavail_horses %}
+                     <optgroup label="── Unavailable today ──">
+                       {% for h in unavail_horses %}
+                       <option value="" disabled>{{ h.name }} (unavailable)</option>
+                       {% endfor %}
+                     </optgroup>
+                     {% endif %}
+                   </select>
+                 </div>
+                 <div class="mb-2">
+                   <label class="form-label">Assign to Rider (optional)</label>
+                   <select name="rider_id" class="form-select form-select-sm">
+                     <option value="">— No specific rider —</option>
+                     {% for r in riders %}
+                     <option value="{{ r.id }}">{{ r.name }} ({{ r.experience_level }}, {{ r.weight_lbs or '?' }}lbs)</option>
+                     {% endfor %}
+                   </select>
+                 </div>
+                 <div class="mb-2">
+                   <input type="text" name="notes" class="form-control form-control-sm" placeholder="Notes (optional)">
+                 </div>
+                 <button type="submit" class="btn btn-success btn-sm">Assign</button>
+               </form>
+     
+               {% if unavail_horses %}
+               <div class="mt-3">
+                 <small class="text-danger">
+                   <strong>Unavailable today:</strong>
+                   {% for h in unavail_horses %}{{ h.name }}{% if not loop.last %}, {% endif %}{% endfor %}
+                 </small>
+               </div>
+               {% endif %}
+             </div>
+           </div>
+         </div>
+     
+         <!-- ── RIGHT: Guides ── -->
+         <div class="col-md-6">
+           <div class="card mb-4">
+             <div class="card-header bg-primary text-white">
+               🤠 Guide Assignments ({{ guide_assignments|length }} assigned)
+             </div>
+             <div class="card-body">
+     
+               {% if guide_assignments %}
+               <table class="table table-sm table-bordered mb-3">
+                 <thead><tr><th>Guide</th><th>Role</th><th>Max Riders</th><th></th></tr></thead>
+                 <tbody>
+                   {% for a in guide_assignments %}
+                   <tr>
+                     <td>{{ a.guide.name }}</td>
+                     <td>{{ 'Lead' if a.is_lead else 'Assistant' }}</td>
+                     <td>{{ a.guide.max_riders }}</td>
+                     <td>
+                       <form method="POST">
+                         <input type="hidden" name="action" value="remove_guide">
+                         <input type="hidden" name="assignment_id" value="{{ a.id }}">
+                         <button class="btn btn-sm btn-outline-danger">✕</button>
+                       </form>
+                     </td>
+                   </tr>
+                   {% endfor %}
+                 </tbody>
+               </table>
+               {% endif %}
+     
+               <!-- Assign guide form -->
+               <form method="POST" class="border rounded p-3 bg-light">
+                 <input type="hidden" name="action" value="assign_guide">
+                 <div class="mb-2">
+                   <label class="form-label fw-bold">Assign Guide</label>
+                   <select name="guide_id" class="form-select form-select-sm" required>
+                     <option value="">— Select guide —</option>
+                     {% for g in avail_guides %}
+                     <option value="{{ g.id }}">{{ g.name }} (max {{ g.max_riders }} riders)</option>
+                     {% endfor %}
+                     {% if unavail_guides %}
+                     <optgroup label="── Unavailable ──">
+                       {% for g in unavail_guides %}
+                       <option value="" disabled>{{ g.name }} (unavailable)</option>
+                       {% endfor %}
+                     </optgroup>
+                     {% endif %}
+                   </select>
+                 </div>
+                 <div class="mb-2">
+                   <div class="form-check">
+                     <input class="form-check-input" type="checkbox" name="is_lead" value="1" id="isLead" checked>
+                     <label class="form-check-label" for="isLead">Lead guide</label>
+                   </div>
+                 </div>
+                 <button type="submit" class="btn btn-primary btn-sm">Assign</button>
+               </form>
+     
+               {% if unavail_guides %}
+               <div class="mt-3">
+                 <small class="text-danger">
+                   <strong>Unavailable:</strong>
+                   {% for g in unavail_guides %}{{ g.name }}{% if not loop.last %}, {% endif %}{% endfor %}
+                 </small>
+               </div>
+               {% endif %}
+             </div>
+           </div>
+         </div>
+     
+       </div><!-- /row -->
+     
+       <!-- Rider summary -->
+       {% if riders %}
+       <div class="card">
+         <div class="card-header bg-secondary text-white">Riders Needing Horses ({{ riders|length }})</div>
+         <div class="card-body p-0">
+           <table class="table table-sm mb-0">
+             <thead class="table-light">
+               <tr><th>Name</th><th>Experience</th><th>Weight</th><th>Horse Assigned</th></tr>
+             </thead>
+             <tbody>
+               {% for r in riders %}
+               {% set assignment = horse_assignments | selectattr('rider_id', 'equalto', r.id) | first | default(none) %}
+               <tr class="{{ 'table-success' if assignment else '' }}">
+                 <td>{{ r.name }}</td>
+                 <td>{{ r.experience_level }}</td>
+                 <td>{{ r.weight_lbs or (r.weight_kg|string + 'kg') if (r.weight_lbs or r.weight_kg) else '—' }}</td>
+                 <td>{{ assignment.horse.name if assignment else '⚠️ Not assigned' }}</td>
+               </tr>
+               {% endfor %}
+             </tbody>
+           </table>
+         </div>
+       </div>
+       {% endif %}
+     
+     </div>
+     {% endblock %}

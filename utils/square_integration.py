@@ -1,3 +1,4 @@
+# square_integration.py
 from square.client import Client
 from flask import current_app
 import logging

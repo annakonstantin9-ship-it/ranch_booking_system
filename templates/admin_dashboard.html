@@ -1,107 +1,219 @@
+<!--admin_dashboard.html-->
 {% extends "base.html" %}
 
 {% block content %}
-<div class="row">
-    <div class="col-md-12">
-        <h2>Admin Dashboard</h2>
-        <hr>
-    </div>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>⚙️ Admin Dashboard</h2>
+    <span class="text-muted">{{ now.strftime('%A, %B %d, %Y') }}</span>
 </div>
 
+<!-- Stats row -->
 <div class="row mb-4">
-    <div class="col-md-3">
-        <div class="card text-center">
+    <div class="col-md-3 col-6">
+        <div class="card text-center border-0 shadow-sm">
             <div class="card-body">
-                <h3>{{ total_rides_today }}</h3>
-                <p>Rides Today</p>
+                <div style="font-size:2rem; font-weight:700; color:var(--primary-color)">{{ total_rides_today }}</div>
+                <div class="text-muted">Rides Today</div>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card text-center">
+    <div class="col-md-3 col-6">
+        <div class="card text-center border-0 shadow-sm">
             <div class="card-body">
-                <h3>{{ total_bookings_today }}</h3>
-                <p>Bookings Today</p>
+                <div style="font-size:2rem; font-weight:700; color:var(--primary-color)">{{ total_bookings_today }}</div>
+                <div class="text-muted">Bookings Today</div>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card text-center">
+    <div class="col-md-3 col-6">
+        <div class="card text-center border-0 shadow-sm">
             <div class="card-body">
-                <h3>${{ "%.2f"|format(total_revenue) }}</h3>
-                <p>Total Revenue</p>
+                <div style="font-size:2rem; font-weight:700; color:var(--primary-color)">${{ "%.0f"|format(total_revenue) }}</div>
+                <div class="text-muted">Total Revenue</div>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card text-center">
+    <div class="col-md-3 col-6">
+        <div class="card text-center border-0 shadow-sm">
             <div class="card-body">
-                <a href="{{ url_for('add_ride') }}" class="btn btn-success">+ Add New Ride</a>
+                <a href="{{ url_for('add_ride') }}" class="btn btn-success w-100">+ Add New Ride</a>
             </div>
         </div>
     </div>
 </div>
 
+<!-- Quick Nav Cards -->
+<h5 class="text-muted mb-3">Quick Access</h5>
+<div class="row mb-4">
+
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card h-100 border-0 shadow-sm text-center">
+            <div class="card-body py-4">
+                <div style="font-size:2.5rem">🐎</div>
+                <h5 class="mt-2">Rides</h5>
+                <p class="text-muted small">Schedule and manage trail rides</p>
+            </div>
+            <div class="card-footer bg-white border-0 pb-3 d-flex gap-2 justify-content-center">
+                <a href="{{ url_for('manage_rides') }}" class="btn btn-sm btn-outline-primary">Manage</a>
+                <a href="{{ url_for('add_ride') }}" class="btn btn-sm btn-primary">+ Add</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card h-100 border-0 shadow-sm text-center">
+            <div class="card-body py-4">
+                <div style="font-size:2.5rem">⏰</div>
+                <h5 class="mt-2">Time Slots</h5>
+                <p class="text-muted small">Standardized ride start times</p>
+            </div>
+            <div class="card-footer bg-white border-0 pb-3 d-flex gap-2 justify-content-center">
+                <a href="{{ url_for('manage_time_slots') }}" class="btn btn-sm btn-outline-primary">Manage</a>
+                <a href="{{ url_for('add_time_slot') }}" class="btn btn-sm btn-primary">+ Add</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card h-100 border-0 shadow-sm text-center">
+            <div class="card-body py-4">
+                <div style="font-size:2.5rem">🐴</div>
+                <h5 class="mt-2">Horses</h5>
+                <p class="text-muted small">Roster, availability & assignments</p>
+            </div>
+            <div class="card-footer bg-white border-0 pb-3 d-flex gap-2 justify-content-center">
+                <a href="{{ url_for('manage_horses') }}" class="btn btn-sm btn-outline-primary">Manage</a>
+                <a href="{{ url_for('add_horse') }}" class="btn btn-sm btn-primary">+ Add</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card h-100 border-0 shadow-sm text-center">
+            <div class="card-body py-4">
+                <div style="font-size:2.5rem">🤠</div>
+                <h5 class="mt-2">Guides</h5>
+                <p class="text-muted small">Guide roster & scheduling</p>
+            </div>
+            <div class="card-footer bg-white border-0 pb-3 d-flex gap-2 justify-content-center">
+                <a href="{{ url_for('manage_guides') }}" class="btn btn-sm btn-outline-primary">Manage</a>
+                <a href="{{ url_for('add_guide') }}" class="btn btn-sm btn-primary">+ Add</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card h-100 border-0 shadow-sm text-center">
+            <div class="card-body py-4">
+                <div style="font-size:2.5rem">📋</div>
+                <h5 class="mt-2">Bookings</h5>
+                <p class="text-muted small">All customer bookings</p>
+            </div>
+            <div class="card-footer bg-white border-0 pb-3">
+                <a href="{{ url_for('view_bookings') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card h-100 border-0 shadow-sm text-center">
+            <div class="card-body py-4">
+                <div style="font-size:2.5rem">📊</div>
+                <h5 class="mt-2">Reports</h5>
+                <p class="text-muted small">Revenue & booking stats</p>
+            </div>
+            <div class="card-footer bg-white border-0 pb-3">
+                <a href="{{ url_for('reports') }}" class="btn btn-sm btn-outline-primary">View Reports</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card h-100 border-0 shadow-sm text-center">
+            <div class="card-body py-4">
+                <div style="font-size:2.5rem">⚙️</div>
+                <h5 class="mt-2">Settings</h5>
+                <p class="text-muted small">Ranch info & policies</p>
+            </div>
+            <div class="card-footer bg-white border-0 pb-3">
+                <a href="{{ url_for('ranch_settings') }}" class="btn btn-sm btn-outline-primary">Settings</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Upcoming rides + recent bookings -->
 <div class="row">
     <div class="col-md-6">
         <div class="card">
-            <div class="card-header">
+            <div class="card-header d-flex justify-content-between align-items-center">
                 <h5>Upcoming Rides</h5>
+                <a href="{{ url_for('manage_rides') }}" class="btn btn-sm btn-light">View All</a>
             </div>
-            <div class="card-body">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>Date</th>
-                            <th>Ride</th>
-                            <th>Spots</th>
-                            <th>Actions</th>
-                        </tr>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr><th>Date</th><th>Ride</th><th>Spots</th><th></th></tr>
                     </thead>
                     <tbody>
                         {% for ride in upcoming_rides %}
                         <tr>
                             <td>{{ ride.date.strftime('%m/%d') }}</td>
                             <td>{{ ride.title }}</td>
-                            <td>{{ ride.current_bookings }}/{{ ride.max_participants }}</td>
                             <td>
-                                <a href="{{ url_for('edit_ride', ride_id=ride.id) }}" class="btn btn-sm btn-primary">Edit</a>
+                                {% if ride.is_full %}
+                                    <span class="badge bg-danger">Full</span>
+                                {% elif ride.available_spots <= 3 %}
+                                    <span class="badge bg-warning">{{ ride.available_spots }} left</span>
+                                {% else %}
+                                    <span class="badge bg-success">{{ ride.available_spots }} open</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('assign_ride_resources', ride_id=ride.id) }}"
+                                   class="btn btn-xs btn-sm btn-outline-success" title="Assign horses & guides">🐴</a>
+                                <a href="{{ url_for('edit_ride', ride_id=ride.id) }}"
+                                   class="btn btn-xs btn-sm btn-outline-primary">Edit</a>
                             </td>
                         </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-center text-muted py-3">No upcoming rides.</td></tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
         </div>
     </div>
-    
+
     <div class="col-md-6">
         <div class="card">
-            <div class="card-header">
+            <div class="card-header d-flex justify-content-between align-items-center">
                 <h5>Recent Bookings</h5>
+                <a href="{{ url_for('view_bookings') }}" class="btn btn-sm btn-light">View All</a>
             </div>
-            <div class="card-body">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>Reference</th>
-                            <th>Customer</th>
-                            <th>Riders</th>
-                            <th>Status</th>
-                        </tr>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr><th>Reference</th><th>Customer</th><th>Riders</th><th>Status</th></tr>
                     </thead>
                     <tbody>
                         {% for booking in recent_bookings %}
                         <tr>
-                            <td>{{ booking.booking_reference }}</td>
+                            <td>
+                                <a href="{{ url_for('booking_detail', booking_id=booking.id) }}"
+                                   class="text-decoration-none fw-bold">{{ booking.booking_reference }}</a>
+                            </td>
                             <td>{{ booking.customer_name }}</td>
                             <td>{{ booking.total_riders }}</td>
                             <td>
-                                <span class="badge bg-{{ 'success' if booking.status == 'confirmed' else 'warning' }}">
+                                <span class="badge bg-{{ 'success' if booking.status == 'confirmed' else 'warning' if booking.status == 'pending' else 'danger' if booking.status == 'cancelled' else 'secondary' }}">
                                     {{ booking.status }}
                                 </span>
                             </td>
                         </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-center text-muted py-3">No recent bookings.</td></tr>
                         {% endfor %}
                     </tbody>
                 </table>

@@ -1,3 +1,4 @@
+<!--register.html-->
 {% extends "base.html" %}
 
 {% block content %}
@@ -5,7 +6,8 @@
     <div class="col-md-8">
         <div class="card">
             <div class="card-header">
-                <h3>Create Customer Account</h3>
+                <h3>Create Your Account</h3>
+                <p class="text-muted mb-0">Join us for trail rides!</p>
             </div>
             <div class="card-body">
                 <form method="POST">
@@ -14,68 +16,117 @@
                     <h5>Account Information</h5>
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <label class="form-label">Username</label>
-                            {{ form.username(class="form-control", placeholder="Choose a username") }}
+                            <label for="email" class="form-label">Email Address *</label>
+                            {{ form.email(class="form-control", placeholder="your@email.com") }}
+                            {% if form.email.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.email.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Email</label>
-                            {{ form.email(class="form-control", placeholder="Your email address") }}
+                            <label for="phone" class="form-label">Phone Number *</label>
+                            {{ form.phone(class="form-control", placeholder="(555) 123-4567") }}
+                            {% if form.phone.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.phone.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
                         </div>
                     </div>
                     
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <label class="form-label">Password</label>
-                            {{ form.password(class="form-control", placeholder="Create a password") }}
+                            <label for="password" class="form-label">Password *</label>
+                            {{ form.password(class="form-control", placeholder="Choose a password") }}
+                            {% if form.password.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.password.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Confirm Password</label>
-                            {{ form.confirm_password(class="form-control", placeholder="Confirm password") }}
+                            <label for="confirm_password" class="form-label">Confirm Password *</label>
+                            {{ form.confirm_password(class="form-control", placeholder="Re-enter password") }}
+                            {% if form.confirm_password.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.confirm_password.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
                         </div>
                     </div>
                     
                     <h5 class="mt-4">Personal Information</h5>
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <label class="form-label">First Name</label>
+                            <label for="first_name" class="form-label">First Name *</label>
                             {{ form.first_name(class="form-control", placeholder="Your first name") }}
+                            {% if form.first_name.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.first_name.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Last Name</label>
+                            <label for="last_name" class="form-label">Last Name *</label>
                             {{ form.last_name(class="form-control", placeholder="Your last name") }}
-                        </div>
-                    </div>
-                    
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label class="form-label">Phone Number</label>
-                            {{ form.phone(class="form-control", placeholder="(555) 123-4567") }}
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Date of Birth</label>
-                            {{ form.date_of_birth(class="form-control", type="date") }}
-                        </div>
-                    </div>
-                    
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label class="form-label">Emergency Contact Name</label>
-                            {{ form.emergency_contact_name(class="form-control", placeholder="Emergency contact") }}
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Emergency Contact Phone</label>
-                            {{ form.emergency_contact_phone(class="form-control", placeholder="Emergency phone") }}
+                            {% if form.last_name.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.last_name.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
                         </div>
                     </div>
                     
                     <div class="mb-3">
-                        <label class="form-label">Experience Level</label>
+                        <label for="date_of_birth" class="form-label">Date of Birth (Optional)</label>
+                        {{ form.date_of_birth(class="form-control", type="date") }}
+                        {% if form.date_of_birth.errors %}
+                            <div class="text-danger">
+                                {% for error in form.date_of_birth.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <h5 class="mt-4">Emergency Contact (Optional)</h5>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="emergency_contact_name" class="form-label">Emergency Contact Name</label>
+                            {{ form.emergency_contact_name(class="form-control", placeholder="Emergency contact person") }}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="emergency_contact_phone" class="form-label">Emergency Contact Phone</label>
+                            {{ form.emergency_contact_phone(class="form-control", placeholder="Emergency contact phone") }}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="medical_conditions" class="form-label">Medical Conditions or Allergies (Optional)</label>
+                        {{ form.medical_conditions(class="form-control", rows=3, placeholder="Please list any medical conditions, allergies, or special considerations") }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="experience_level" class="form-label">Experience Level (Optional)</label>
                         {{ form.experience_level(class="form-select") }}
                     </div>
                     
-                    <div class="mb-3">
-                        <label class="form-label">Medical Conditions or Allergies</label>
-                        {{ form.medical_conditions(class="form-control", rows=3, placeholder="List any medical conditions or allergies") }}
+                    <hr>
+                    <div class="text-muted small mb-3">
+                        * Required fields
                     </div>
                     
                     <button type="submit" class="btn btn-primary">Register</button>

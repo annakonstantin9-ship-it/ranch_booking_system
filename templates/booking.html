@@ -1,3 +1,4 @@
+<!--booking.html-->
 {% extends "base.html" %}
 
 {% block content %}
@@ -12,13 +13,13 @@
             <div class="card-body">
                 <form method="POST" id="bookingForm">
                     {{ form.hidden_tag() }}
-                    {{ form.csrf_token }}
                     
                     <h5>Contact Information</h5>
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <label for="{{ form.customer_name.id }}" class="form-label">Your Name</label>
-                            {{ form.customer_name(class="form-control", readonly=true) }}
+                            <label for="{{ form.customer_name.id }}" class="form-label">Your Name <span class="text-danger">*</span></label>
+                            {{ form.customer_name(class="form-control", placeholder="Enter your full name") }}
+                            <small class="text-muted">We'll use this for your booking</small>
                             {% if form.customer_name.errors %}
                                 <div class="text-danger">
                                     {% for error in form.customer_name.errors %}
@@ -26,11 +27,11 @@
                                     {% endfor %}
                                 </div>
                             {% endif %}
-                            <small class="text-muted">From your profile</small>
                         </div>
                         <div class="col-md-6">
-                            <label for="{{ form.customer_email.id }}" class="form-label">Email</label>
-                            {{ form.customer_email(class="form-control", readonly=true) }}
+                            <label for="{{ form.customer_email.id }}" class="form-label">Email <span class="text-danger">*</span></label>
+                            {{ form.customer_email(class="form-control", placeholder="your@email.com") }}
+                            <small class="text-muted">We'll send booking confirmation here</small>
                             {% if form.customer_email.errors %}
                                 <div class="text-danger">
                                     {% for error in form.customer_email.errors %}
@@ -38,13 +39,13 @@
                                     {% endfor %}
                                 </div>
                             {% endif %}
-                            <small class="text-muted">From your profile</small>
                         </div>
                     </div>
                     
                     <div class="mb-3">
-                        <label for="{{ form.customer_phone.id }}" class="form-label">Phone Number</label>
-                        {{ form.customer_phone(class="form-control", readonly=true) }}
+                        <label for="{{ form.customer_phone.id }}" class="form-label">Phone Number <span class="text-danger">*</span></label>
+                        {{ form.customer_phone(class="form-control", placeholder="(555) 123-4567") }}
+                        <small class="text-muted">We'll text you payment link and updates</small>
                         {% if form.customer_phone.errors %}
                             <div class="text-danger">
                                 {% for error in form.customer_phone.errors %}
@@ -52,14 +53,14 @@
                                 {% endfor %}
                             </div>
                         {% endif %}
-                        <small class="text-muted">From your profile</small>
                     </div>
                     
                     <h5 class="mt-4">Rider Information</h5>
-                    <p class="text-muted">Add each rider participating in this ride.</p>
+                    <p class="text-muted">Add each rider participating in this ride. For riders under 18, please provide their exact age for proper horse matching.</p>
                     
                     <div id="riders-container">
-                        {% for rider_form in form.riders %}
+                        {% for rider_entry in form.riders %}
+                            {% set rider_form = rider_entry.form %}
                             <div class="rider-card card mb-3">
                                 <div class="card-header d-flex justify-content-between align-items-center">
                                     <span>Rider #{{ loop.index }}</span>
@@ -68,27 +69,41 @@
                                     {% endif %}
                                 </div>
                                 <div class="card-body">
-                                    <!-- Important: Use rider_form.form to access the actual form fields -->
-                                    {% set rider_fields = rider_form.form %}
-                                    
+                                    {{ rider_form.hidden_tag() }}
                                     <div class="row">
                                         <div class="col-md-6 mb-2">
-                                            <label for="{{ rider_fields.name.id }}" class="form-label">Full Name *</label>
-                                            {{ rider_fields.name(class="form-control", placeholder="Rider's full name") }}
-                                            {% if rider_fields.name.errors %}
+                                            <label for="{{ rider_form.name.id }}" class="form-label">Full Name <span class="text-danger">*</span></label>
+                                            {{ rider_form.name(class="form-control", placeholder="Rider's full name") }}
+                                            {% if rider_form.name.errors %}
                                                 <div class="text-danger">
-                                                    {% for error in rider_fields.name.errors %}
+                                                    {% for error in rider_form.name.errors %}
                                                         <small>{{ error }}</small>
                                                     {% endfor %}
                                                 </div>
                                             {% endif %}
                                         </div>
                                         <div class="col-md-6 mb-2">
-                                            <label for="{{ rider_fields.age_group.id }}" class="form-label">Age Group *</label>
-                                            {{ rider_fields.age_group(class="form-select") }}
-                                            {% if rider_fields.age_group.errors %}
+                                            <label for="{{ rider_form.age_group.id }}" class="form-label">Age Group <span class="text-danger">*</span></label>
+                                            {{ rider_form.age_group(class="form-select age-group-select") }}
+                                            {% if rider_form.age_group.errors %}
                                                 <div class="text-danger">
-                                                    {% for error in rider_fields.age_group.errors %}
+                                                    {% for error in rider_form.age_group.errors %}
+                                                        <small>{{ error }}</small>
+                                                    {% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Exact Age Field - Shows only for children -->
+                                    <div class="row child-only-field" style="display: none;">
+                                        <div class="col-md-6 mb-2">
+                                            <label for="{{ rider_form.exact_age.id }}" class="form-label">Exact Age <span class="text-danger">*</span></label>
+                                            {{ rider_form.exact_age(class="form-control child-age", placeholder="Enter exact age (2-17)", min=2, max=17) }}
+                                            <small class="text-muted">Required for riders under 18 - helps us match the right horse</small>
+                                            {% if rider_form.exact_age.errors %}
+                                                <div class="text-danger">
+                                                    {% for error in rider_form.exact_age.errors %}
                                                         <small>{{ error }}</small>
                                                     {% endfor %}
                                                 </div>
@@ -98,28 +113,28 @@
                                     
                                     <div class="row">
                                         <div class="col-md-6 mb-2">
-                                            <label class="form-label">Height *</label>
+                                            <label class="form-label">Height <span class="text-danger">*</span></label>
                                             <div class="row">
                                                 <div class="col-4">
-                                                    {{ rider_fields.height_feet(class="form-control", placeholder="ft") }}
+                                                    {{ rider_form.height_feet(class="form-control", placeholder="ft") }}
                                                 </div>
                                                 <div class="col-4">
-                                                    {{ rider_fields.height_inches(class="form-control", placeholder="in") }}
+                                                    {{ rider_form.height_inches(class="form-control", placeholder="in") }}
                                                 </div>
                                                 <div class="col-4">
-                                                    {{ rider_fields.height_cm(class="form-control", placeholder="cm") }}
+                                                    {{ rider_form.height_cm(class="form-control", placeholder="cm") }}
                                                 </div>
                                             </div>
                                             <small class="text-muted">Enter either feet/inches OR cm</small>
-                                            {% if rider_fields.height_feet.errors or rider_fields.height_inches.errors or rider_fields.height_cm.errors %}
+                                            {% if rider_form.height_feet.errors or rider_form.height_inches.errors or rider_form.height_cm.errors %}
                                                 <div class="text-danger">
-                                                    {% for error in rider_fields.height_feet.errors %}
+                                                    {% for error in rider_form.height_feet.errors %}
                                                         <small>{{ error }}</small>
                                                     {% endfor %}
-                                                    {% for error in rider_fields.height_inches.errors %}
+                                                    {% for error in rider_form.height_inches.errors %}
                                                         <small>{{ error }}</small>
                                                     {% endfor %}
-                                                    {% for error in rider_fields.height_cm.errors %}
+                                                    {% for error in rider_form.height_cm.errors %}
                                                         <small>{{ error }}</small>
                                                     {% endfor %}
                                                 </div>
@@ -127,47 +142,22 @@
                                         </div>
                                         
                                         <div class="col-md-6 mb-2">
-                                            <label class="form-label">Weight *</label>
+                                            <label class="form-label">Weight <span class="text-danger">*</span></label>
                                             <div class="row">
                                                 <div class="col-6">
-                                                    {{ rider_fields.weight_lbs(class="form-control", placeholder="lbs") }}
+                                                    {{ rider_form.weight_lbs(class="form-control", placeholder="lbs") }}
                                                 </div>
                                                 <div class="col-6">
-                                                    {{ rider_fields.weight_kg(class="form-control", placeholder="kg") }}
+                                                    {{ rider_form.weight_kg(class="form-control", placeholder="kg") }}
                                                 </div>
                                             </div>
                                             <small class="text-muted">Enter either lbs OR kg</small>
-                                            {% if rider_fields.weight_lbs.errors or rider_fields.weight_kg.errors %}
+                                            {% if rider_form.weight_lbs.errors or rider_form.weight_kg.errors %}
                                                 <div class="text-danger">
-                                                    {% for error in rider_fields.weight_lbs.errors %}
+                                                    {% for error in rider_form.weight_lbs.errors %}
                                                         <small>{{ error }}</small>
                                                     {% endfor %}
-                                                    {% for error in rider_fields.weight_kg.errors %}
-                                                        <small>{{ error }}</small>
-                                                    {% endfor %}
-                                                </div>
-                                            {% endif %}
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="row">
-                                        <div class="col-md-6 mb-2">
-                                            <label for="{{ rider_fields.experience_level.id }}" class="form-label">Experience Level *</label>
-                                            {{ rider_fields.experience_level(class="form-select") }}
-                                            {% if rider_fields.experience_level.errors %}
-                                                <div class="text-danger">
-                                                    {% for error in rider_fields.experience_level.errors %}
-                                                        <small>{{ error }}</small>
-                                                    {% endfor %}
-                                                </div>
-                                            {% endif %}
-                                        </div>
-                                        <div class="col-md-6 mb-2">
-                                            <label for="{{ rider_fields.date_of_birth.id }}" class="form-label">Date of Birth</label>
-                                            {{ rider_fields.date_of_birth(class="form-control", type="date") }}
-                                            {% if rider_fields.date_of_birth.errors %}
-                                                <div class="text-danger">
-                                                    {% for error in rider_fields.date_of_birth.errors %}
+                                                    {% for error in rider_form.weight_kg.errors %}
                                                         <small>{{ error }}</small>
                                                     {% endfor %}
                                                 </div>
@@ -177,22 +167,47 @@
                                     
                                     <div class="row">
                                         <div class="col-md-6 mb-2">
-                                            <label for="{{ rider_fields.emergency_contact_name.id }}" class="form-label">Emergency Contact Name</label>
-                                            {{ rider_fields.emergency_contact_name(class="form-control", placeholder="Emergency contact") }}
-                                            {% if rider_fields.emergency_contact_name.errors %}
+                                            <label for="{{ rider_form.experience_level.id }}" class="form-label">Experience Level <span class="text-danger">*</span></label>
+                                            {{ rider_form.experience_level(class="form-select") }}
+                                            {% if rider_form.experience_level.errors %}
                                                 <div class="text-danger">
-                                                    {% for error in rider_fields.emergency_contact_name.errors %}
+                                                    {% for error in rider_form.experience_level.errors %}
                                                         <small>{{ error }}</small>
                                                     {% endfor %}
                                                 </div>
                                             {% endif %}
                                         </div>
                                         <div class="col-md-6 mb-2">
-                                            <label for="{{ rider_fields.emergency_contact_phone.id }}" class="form-label">Emergency Contact Phone</label>
-                                            {{ rider_fields.emergency_contact_phone(class="form-control", placeholder="Emergency phone") }}
-                                            {% if rider_fields.emergency_contact_phone.errors %}
+                                            <label for="{{ rider_form.date_of_birth.id }}" class="form-label">Date of Birth (Optional)</label>
+                                            {{ rider_form.date_of_birth(class="form-control", type="date") }}
+                                            {% if rider_form.date_of_birth.errors %}
                                                 <div class="text-danger">
-                                                    {% for error in rider_fields.emergency_contact_phone.errors %}
+                                                    {% for error in rider_form.date_of_birth.errors %}
+                                                        <small>{{ error }}</small>
+                                                    {% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 mb-2">
+                                            <label for="{{ rider_form.emergency_contact_name.id }}" class="form-label">Emergency Contact Name (Optional)</label>
+                                            {{ rider_form.emergency_contact_name(class="form-control", placeholder="Emergency contact person") }}
+                                            {% if rider_form.emergency_contact_name.errors %}
+                                                <div class="text-danger">
+                                                    {% for error in rider_form.emergency_contact_name.errors %}
+                                                        <small>{{ error }}</small>
+                                                    {% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-6 mb-2">
+                                            <label for="{{ rider_form.emergency_contact_phone.id }}" class="form-label">Emergency Contact Phone (Optional)</label>
+                                            {{ rider_form.emergency_contact_phone(class="form-control", placeholder="Emergency contact phone") }}
+                                            {% if rider_form.emergency_contact_phone.errors %}
+                                                <div class="text-danger">
+                                                    {% for error in rider_form.emergency_contact_phone.errors %}
                                                         <small>{{ error }}</small>
                                                     {% endfor %}
                                                 </div>
@@ -201,11 +216,11 @@
                                     </div>
                                     
                                     <div class="mb-2">
-                                        <label for="{{ rider_fields.medical_conditions.id }}" class="form-label">Medical Conditions or Allergies</label>
-                                        {{ rider_fields.medical_conditions(class="form-control", rows=2, placeholder="List any medical conditions or allergies") }}
-                                        {% if rider_fields.medical_conditions.errors %}
+                                        <label for="{{ rider_form.medical_conditions.id }}" class="form-label">Medical Conditions or Allergies (Optional)</label>
+                                        {{ rider_form.medical_conditions(class="form-control", rows=2, placeholder="List any medical conditions or allergies (optional)") }}
+                                        {% if rider_form.medical_conditions.errors %}
                                             <div class="text-danger">
-                                                {% for error in rider_fields.medical_conditions.errors %}
+                                                {% for error in rider_form.medical_conditions.errors %}
                                                     <small>{{ error }}</small>
                                                 {% endfor %}
                                             </div>
@@ -221,8 +236,8 @@
                     </div>
                     
                     <div class="mb-3">
-                        <label for="{{ form.special_requests.id }}" class="form-label">Special Requests or Notes</label>
-                        {{ form.special_requests(class="form-control", rows=3, placeholder="Any special requests?") }}
+                        <label for="{{ form.special_requests.id }}" class="form-label">Special Requests or Notes (Optional)</label>
+                        {{ form.special_requests(class="form-control", rows=3, placeholder="Any special requests? (optional)") }}
                         {% if form.special_requests.errors %}
                             <div class="text-danger">
                                 {% for error in form.special_requests.errors %}
@@ -235,7 +250,7 @@
                     <div class="mb-3 form-check">
                         {{ form.terms_agreed(class="form-check-input") }}
                         <label class="form-check-label" for="{{ form.terms_agreed.id }}">
-                            I agree to the <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">cancellation policy and terms of service</a>
+                            I agree to the <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">cancellation policy and terms of service</a> <span class="text-danger">*</span>
                         </label>
                         {% if form.terms_agreed.errors %}
                             <div class="text-danger">
@@ -247,7 +262,7 @@
                     </div>
                     
                     <div class="alert alert-info">
-                        <strong>Note:</strong> You will receive a confirmation email with a link to put a card on file for cancellation fees (${{ config.SQUARE_CANCELLATION_FEE or '50.00' }}). Waivers must be signed before the ride.
+                        <strong>Note:</strong> After booking, you'll receive a text message with a payment link to put a card on file for cancellation fees (${{ config.SQUARE_CANCELLATION_FEE or '50.00' }}). No payment is taken at booking time. Waivers must be signed before the ride.
                     </div>
                     
                     <button type="submit" class="btn btn-primary">Complete Booking</button>
@@ -289,90 +304,208 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    let riderCount = {{ form.riders|length }};
-    const maxRiders = {{ max_riders|default(10) }};
-    
-    // Function to get a new rider form
-    function getNewRiderForm(index) {
-        const container = document.getElementById('riders-container');
-        const firstCard = container.querySelector('.rider-card');
+    // Function to toggle exact age field based on age group selection
+    function toggleExactAgeField(selectElement) {
+        const riderCard = selectElement.closest('.rider-card');
+        if (!riderCard) return;
         
-        if (!firstCard) return null;
+        const exactAgeField = riderCard.querySelector('.child-only-field');
+        const exactAgeInput = riderCard.querySelector('input.child-age');
         
-        // Clone the first card
-        const newCard = firstCard.cloneNode(true);
-        
-        // Update all IDs and names
-        newCard.querySelectorAll('[id]').forEach(element => {
-            element.id = element.id.replace(/-\d+-/, `-${index}-`);
-        });
-        
-        newCard.querySelectorAll('[name]').forEach(element => {
-            element.name = element.name.replace(/-\d+-/, `-${index}-`);
-        });
-        
-        // Clear all input values
-        newCard.querySelectorAll('input:not([type=hidden]), select, textarea').forEach(element => {
-            element.value = '';
-        });
-        
-        // Update header
-        const headerSpan = newCard.querySelector('.card-header span');
-        if (headerSpan) {
-            headerSpan.textContent = `Rider #${index + 1}`;
+        if (selectElement.value === 'child') {
+            // Show field for children
+            exactAgeField.style.display = 'flex';
+            if (exactAgeInput) {
+                exactAgeInput.required = true;
+                exactAgeInput.setAttribute('required', 'required');
+            }
+        } else {
+            // Hide field for adults
+            exactAgeField.style.display = 'none';
+            if (exactAgeInput) {
+                exactAgeInput.required = false;
+                exactAgeInput.removeAttribute('required');
+                exactAgeInput.value = ''; // Clear value when hidden
+            }
         }
-        
-        // Ensure remove button exists
-        const header = newCard.querySelector('.card-header');
-        if (header && !newCard.querySelector('.remove-rider')) {
-            const removeBtn = document.createElement('button');
-            removeBtn.type = 'button';
-            removeBtn.className = 'btn btn-sm btn-danger remove-rider';
-            removeBtn.textContent = 'Remove';
-            header.appendChild(removeBtn);
-        }
-        
-        return newCard;
     }
     
-    // Add rider button
+    // Set up listeners for all existing age group selects
+    function setupAgeGroupListeners() {
+        document.querySelectorAll('select.age-group-select').forEach(function(select) {
+            // Initial toggle based on current value
+            toggleExactAgeField(select);
+            
+            // Remove existing listener to avoid duplicates
+            select.removeEventListener('change', select._ageChangeHandler);
+            
+            // Add new listener
+            select._ageChangeHandler = function() {
+                toggleExactAgeField(this);
+            };
+            select.addEventListener('change', select._ageChangeHandler);
+        });
+    }
+    
+    // Initial setup
+    setupAgeGroupListeners();
+    
+    // Add rider button functionality
+    const container = document.getElementById('riders-container');
+    const maxRiders = {{ max_riders|default(10) }};
+    
     document.getElementById('addRider').addEventListener('click', function() {
-        if (riderCount >= maxRiders) {
+        const riderCards = document.querySelectorAll('.rider-card');
+        
+        if (riderCards.length >= maxRiders) {
             alert(`Maximum ${maxRiders} riders allowed per booking.`);
             return;
         }
         
-        const container = document.getElementById('riders-container');
-        const newCard = getNewRiderForm(riderCount);
+        // Clone the first rider card
+        const firstCard = riderCards[0];
+        const newCard = firstCard.cloneNode(true);
         
-        if (newCard) {
-            container.appendChild(newCard);
-            riderCount++;
+        // Clear all input values
+        newCard.querySelectorAll('input, select, textarea').forEach(function(input) {
+            if (input.type !== 'hidden') {
+                input.value = '';
+                if (input.tagName === 'SELECT') {
+                    input.selectedIndex = 0;
+                }
+            }
+        });
+        
+        // Update the header
+        newCard.querySelector('.card-header span').textContent = `Rider #${riderCards.length + 1}`;
+        
+        // Add remove button if not present
+        if (!newCard.querySelector('.remove-rider')) {
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'btn btn-sm btn-danger remove-rider';
+            removeBtn.textContent = 'Remove';
+            newCard.querySelector('.card-header').appendChild(removeBtn);
         }
+        
+        container.appendChild(newCard);
+        
+        // Setup listeners for the new card
+        setupAgeGroupListeners();
     });
     
-    // Remove rider (event delegation)
-    document.getElementById('riders-container').addEventListener('click', function(e) {
+    // Remove rider functionality (event delegation)
+    container.addEventListener('click', function(e) {
         if (e.target.classList.contains('remove-rider')) {
             const card = e.target.closest('.rider-card');
             if (document.querySelectorAll('.rider-card').length > 1) {
                 card.remove();
-                riderCount--;
-                
                 // Renumber remaining riders
                 document.querySelectorAll('.rider-card').forEach(function(card, index) {
-                    const headerSpan = card.querySelector('.card-header span');
-                    if (headerSpan) {
-                        headerSpan.textContent = `Rider #${index + 1}`;
-                    }
+                    card.querySelector('.card-header span').textContent = `Rider #${index + 1}`;
                 });
+                // Re-setup listeners after removal
+                setupAgeGroupListeners();
             }
         }
     });
     
-    // Let the form submit normally
+    // Form validation before submit
     document.getElementById('bookingForm').addEventListener('submit', function(e) {
-        console.log('Form is submitting...');
+        const riderCards = document.querySelectorAll('.rider-card');
+        let isValid = true;
+        let errorMessage = '';
+        
+        // Check contact fields
+        const nameField = document.querySelector('input[name="customer_name"]');
+        const emailField = document.querySelector('input[name="customer_email"]');
+        const phoneField = document.querySelector('input[name="customer_phone"]');
+        
+        if (!nameField.value.trim()) {
+            errorMessage = 'Please enter your name';
+            nameField.focus();
+            isValid = false;
+        } else if (!emailField.value.trim()) {
+            errorMessage = 'Please enter your email';
+            emailField.focus();
+            isValid = false;
+        } else if (!phoneField.value.trim()) {
+            errorMessage = 'Please enter your phone number';
+            phoneField.focus();
+            isValid = false;
+        }
+        
+        if (isValid) {
+            for (let i = 0; i < riderCards.length; i++) {
+                const card = riderCards[i];
+                const ageGroupSelect = card.querySelector('select.age-group-select');
+                const exactAgeInput = card.querySelector('input.child-age');
+                const nameInput = card.querySelector('input[id$="name"]');
+                const heightFeet = card.querySelector('input[id$="height_feet"]');
+                const heightCm = card.querySelector('input[id$="height_cm"]');
+                const weightLbs = card.querySelector('input[id$="weight_lbs"]');
+                const weightKg = card.querySelector('input[id$="weight_kg"]');
+                
+                // Check if name is filled
+                if (!nameInput.value.trim()) {
+                    errorMessage = `Please enter a name for Rider #${i + 1}`;
+                    nameInput.focus();
+                    isValid = false;
+                    break;
+                }
+                
+                // Check height (either imperial or metric)
+                const hasFeet = heightFeet && heightFeet.value;
+                const hasCm = heightCm && heightCm.value;
+                if (!hasFeet && !hasCm) {
+                    errorMessage = `Please enter height for Rider #${i + 1} (either feet/inches or cm)`;
+                    if (heightFeet) heightFeet.focus();
+                    isValid = false;
+                    break;
+                }
+                
+                // Check weight (either lbs or kg)
+                const hasLbs = weightLbs && weightLbs.value;
+                const hasKg = weightKg && weightKg.value;
+                if (!hasLbs && !hasKg) {
+                    errorMessage = `Please enter weight for Rider #${i + 1} (either lbs or kg)`;
+                    if (weightLbs) weightLbs.focus();
+                    isValid = false;
+                    break;
+                }
+                
+                // For children, check if exact age is provided
+                if (ageGroupSelect && ageGroupSelect.value === 'child') {
+                    if (!exactAgeInput || !exactAgeInput.value) {
+                        errorMessage = `Please enter exact age for Rider #${i + 1} (under 18)`;
+                        if (exactAgeInput) exactAgeInput.focus();
+                        isValid = false;
+                        break;
+                    }
+                    
+                    const age = parseInt(exactAgeInput.value);
+                    if (age < 2 || age > 17) {
+                        errorMessage = `Exact age for Rider #${i + 1} must be between 2 and 17`;
+                        exactAgeInput.focus();
+                        isValid = false;
+                        break;
+                    }
+                }
+            }
+        }
+        
+        // Check terms agreement
+        const termsCheckbox = document.querySelector('input[name="terms_agreed"]');
+        if (isValid && !termsCheckbox.checked) {
+            errorMessage = 'Please agree to the terms and conditions';
+            termsCheckbox.focus();
+            isValid = false;
+        }
+        
+        if (!isValid) {
+            e.preventDefault();
+            alert(errorMessage);
+        }
     });
 });
 </script>
@@ -399,14 +532,37 @@ document.addEventListener('DOMContentLoaded', function() {
     margin-bottom: 0.25rem;
 }
 
-input[readonly] {
-    background-color: #f8f9fa;
-    cursor: not-allowed;
+.child-only-field {
+    background-color: #f0f7ff;
+    padding: 10px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+    border-left: 3px solid #0d6efd;
 }
 
-.text-danger small {
-    display: block;
+.text-danger {
+    color: #dc3545;
+    font-size: 0.875em;
     margin-top: 0.25rem;
+}
+
+.alert-info {
+    background-color: #cff4fc;
+    border-color: #b6effb;
+    color: #055160;
+}
+
+/* Required field indicator */
+span.text-danger {
+    font-size: 1.2em;
+    margin-left: 2px;
+}
+
+/* Help text */
+small.text-muted {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.85em;
 }
 </style>
 {% endblock %}

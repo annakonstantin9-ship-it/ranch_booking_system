@@ -1,3 +1,4 @@
+# activate.fish
 # This file must be used with "source <venv>/bin/activate.fish" *from fish*
 # (https://fishshell.com/); you cannot run it directly.
 
@@ -33,7 +34,7 @@ end
 # Unset irrelevant variables.
 deactivate nondestructive
 
-set -gx VIRTUAL_ENV /Users/air/Desktop/Python/Notes/Notes_in_School/ranch_booking_system/venv
+set -gx VIRTUAL_ENV /Users/air/Desktop/Python/Projects/ranch_booking_system/venv
 
 set -gx _OLD_VIRTUAL_PATH $PATH
 set -gx PATH "$VIRTUAL_ENV/"bin $PATH

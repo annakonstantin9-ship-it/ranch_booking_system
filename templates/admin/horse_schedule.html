@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4" style="max-width:700px">
+  <h2>📅 Schedule for {{ horse.name }}</h2>
+  <a href="{{ url_for('manage_horses') }}" class="btn btn-sm btn-outline-secondary mb-3">← Back to Horses</a>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}<div class="alert alert-{{ cat }}">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+
+  <div class="card mb-4">
+    <div class="card-header bg-secondary text-white">Mark Availability</div>
+    <div class="card-body">
+      <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="row align-items-end">
+          <div class="col-md-4 mb-3">
+            {{ form.date.label(class="form-label") }}
+            {{ form.date(class="form-control", type="date") }}
+          </div>
+          <div class="col-md-4 mb-3 pt-4">
+            <div class="form-check form-switch mt-1">
+              {{ form.is_available(class="form-check-input", role="switch", id="isAvailable") }}
+              <label class="form-check-label" for="isAvailable">Available</label>
+            </div>
+          </div>
+          <div class="col-md-4 mb-3">
+            {{ form.reason.label(class="form-label") }}
+            {{ form.reason(class="form-control", placeholder="e.g. Rest day, Vet appointment") }}
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </form>
+    </div>
+  </div>
+
+  <h5>Upcoming Schedule</h5>
+  <table class="table table-bordered table-sm">
+    <thead class="table-light">
+      <tr><th>Date</th><th>Status</th><th>Reason</th></tr>
+    </thead>
+    <tbody>
+      {% for s in upcoming %}
+      <tr class="{{ 'table-danger' if not s.is_available else 'table-success' }}">
+        <td>{{ s.date.strftime('%a %b %d, %Y') }}</td>
+        <td>{{ '✅ Available' if s.is_available else '❌ Unavailable' }}</td>
+        <td>{{ s.reason or '—' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3" class="text-muted text-center">No schedule overrides set.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

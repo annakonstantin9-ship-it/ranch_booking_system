@@ -1,4 +1,5 @@
-#!/Users/air/Desktop/Python/Notes/Notes_in_School/ranch_booking_system/venv/bin/python3.11
+# pip3
+#!/Users/air/Desktop/Python/Projects/ranch_booking_system/venv/bin/python3.11
 import sys
 from pip._internal.cli.main import main
 if __name__ == '__main__':

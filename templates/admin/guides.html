@@ -1,0 +1,103 @@
+<!--guides.html-->
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>🤠 Trail Guides</h2>
+    <a href="{{ url_for('add_guide') }}" class="btn btn-primary">+ Add Guide</a>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}<div class="alert alert-{{ cat }}">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+
+  <!-- Quick date availability checker -->
+  <div class="card mb-3">
+    <div class="card-body py-2">
+      <div class="row align-items-center">
+        <div class="col-auto"><strong>Check availability on:</strong></div>
+        <div class="col-auto">
+          <input type="date" id="checkDate" class="form-control form-control-sm"
+                 value="{{ today.isoformat() }}">
+        </div>
+        <div class="col-auto">
+          <button class="btn btn-sm btn-outline-primary" onclick="checkAvailability()">Check</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead class="table-dark">
+        <tr>
+          <th>Name</th>
+          <th>Max Riders/Ride</th>
+          <th>Today</th>
+          <th>Status</th>
+          <th>Notes</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for guide in guides %}
+        <tr class="guide-row" data-guide-id="{{ guide.id }}">
+          <td><strong>{{ guide.name }}</strong></td>
+          <td>{{ guide.max_riders_per_ride }}</td>
+          <td class="avail-cell">
+            {% if guide._today_available %}
+              <span class="badge bg-success">✅ Available</span>
+            {% else %}
+              <span class="badge bg-danger">❌ Unavailable</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if guide.is_active %}
+              <span class="badge bg-success">Active</span>
+            {% else %}
+              <span class="badge bg-secondary">Inactive</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if guide.notes %}
+              <small class="text-muted">{{ guide.notes|truncate(50) }}</small>
+            {% else %}
+              <span class="text-muted">—</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{{ url_for('edit_guide', guide_id=guide.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+            <a href="{{ url_for('guide_schedule', guide_id=guide.id) }}" class="btn btn-sm btn-outline-info">Schedule</a>
+            <form method="POST" action="{{ url_for('toggle_guide', guide_id=guide.id) }}" class="d-inline">
+              <button class="btn btn-sm btn-outline-{{ 'warning' if guide.is_active else 'success' }}">
+                {{ 'Deactivate' if guide.is_active else 'Activate' }}
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No guides added yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+function checkAvailability() {
+  const d = document.getElementById('checkDate').value;
+  fetch(`/api/guides/available?date=${d}`)
+    .then(r => r.json())
+    .then(data => {
+      data.forEach(guide => {
+        const row = document.querySelector(`.guide-row[data-guide-id="${guide.id}"]`);
+        if (!row) return;
+        const cell = row.querySelector('.avail-cell');
+        cell.innerHTML = guide.available
+          ? '<span class="badge bg-success">✅ Available</span>'
+          : `<span class="badge bg-danger">❌ ${guide.reason || 'Unavailable'}</span>`;
+      });
+    });
+}
+</script>
+{% endblock %}

@@ -1,12 +1,11 @@
+<!--base.html-->
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ranch Trail Rides</title>
-    <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- FullCalendar CSS -->
     <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet">
     <style>
         :root {
@@ -26,51 +25,51 @@
             font-weight: 500;
         }
         
-        .navbar-brand {
-            font-size: 1.5rem;
-        }
+        .navbar-brand { font-size: 1.5rem; }
         
-        .nav-link:hover {
-            color: rgba(255,255,255,0.8) !important;
-        }
+        .nav-link:hover { color: rgba(255,255,255,0.8) !important; }
         
-        .dropdown-menu {
+        /* Admin dropdown styling */
+        .navbar .dropdown-menu {
             border: none;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            border-radius: 8px;
+            min-width: 200px;
         }
-        
-        .dropdown-header {
+        .navbar .dropdown-header {
             color: var(--primary-color);
             font-weight: bold;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 8px 16px 4px;
         }
-        
+        .navbar .dropdown-item {
+            padding: 6px 16px;
+            font-size: 0.9rem;
+        }
+        .navbar .dropdown-item:hover {
+            background-color: rgba(44, 95, 45, 0.08);
+            color: var(--primary-color);
+        }
+        .navbar .dropdown-divider { margin: 4px 0; }
+
+        /* Mega nav for admin: side-by-side columns */
+        .admin-mega-menu {
+            min-width: 420px !important;
+        }
+        .admin-mega-menu .col { padding: 8px 0; }
+
         .fc-event {
             cursor: pointer;
             border-radius: 4px !important;
             border: none !important;
             padding: 2px 4px;
         }
-        
-        .fc-event.available {
-            background-color: #28a745 !important;
-            border-color: #28a745 !important;
-        }
-        
-        .fc-event.limited {
-            background-color: #ffc107 !important;
-            border-color: #ffc107 !important;
-            color: black !important;
-        }
-        
-        .fc-event.full {
-            background-color: #dc3545 !important;
-            border-color: #dc3545 !important;
-        }
-        
-        .fc-event:hover {
-            transform: scale(1.02);
-            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-        }
+        .fc-event.available  { background-color: #28a745 !important; border-color: #28a745 !important; }
+        .fc-event.limited    { background-color: #ffc107 !important; border-color: #ffc107 !important; color: black !important; }
+        .fc-event.full       { background-color: #dc3545 !important; border-color: #dc3545 !important; }
+        .fc-event:hover      { transform: scale(1.02); box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
         
         .card {
             border: none;
@@ -78,18 +77,13 @@
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
             margin-bottom: 20px;
         }
-        
         .card-header {
             background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
             color: white;
             border-radius: 8px 8px 0 0 !important;
             padding: 15px 20px;
         }
-        
-        .card-header h3, .card-header h4 {
-            margin: 0;
-            color: white;
-        }
+        .card-header h3, .card-header h4, .card-header h5 { margin: 0; color: white; }
         
         .btn-primary {
             background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
@@ -99,63 +93,18 @@
             border-radius: 4px;
             transition: all 0.3s ease;
         }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 8px rgba(44,95,45,0.3); }
         
-        .btn-primary:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 8px rgba(44,95,45,0.3);
-        }
+        .alert { border-radius: 4px; padding: 12px 20px; margin-bottom: 20px; border: none; }
+        .alert-success { background-color: rgba(40,167,69,0.1); color: #28a745; border-left: 4px solid #28a745; }
+        .alert-danger  { background-color: rgba(220,53,69,0.1); color: #dc3545; border-left: 4px solid #dc3545; }
+        .alert-warning { background-color: rgba(255,193,7,0.1); color: #856404; border-left: 4px solid #ffc107; }
+        .alert-info    { background-color: rgba(23,162,184,0.1); color: #17a2b8; border-left: 4px solid #17a2b8; }
         
-        .alert {
-            border-radius: 4px;
-            padding: 12px 20px;
-            margin-bottom: 20px;
-            border: none;
-        }
-        
-        .alert-success {
-            background-color: rgba(40, 167, 69, 0.1);
-            color: #28a745;
-            border-left: 4px solid #28a745;
-        }
-        
-        .alert-danger {
-            background-color: rgba(220, 53, 69, 0.1);
-            color: #dc3545;
-            border-left: 4px solid #dc3545;
-        }
-        
-        .alert-warning {
-            background-color: rgba(255, 193, 7, 0.1);
-            color: #856404;
-            border-left: 4px solid #ffc107;
-        }
-        
-        .alert-info {
-            background-color: rgba(23, 162, 184, 0.1);
-            color: #17a2b8;
-            border-left: 4px solid #17a2b8;
-        }
-        
-        .badge {
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 0.8rem;
-        }
-        
-        .badge.bg-success {
-            background-color: #28a745 !important;
-            color: white;
-        }
-        
-        .badge.bg-warning {
-            background-color: #ffc107 !important;
-            color: black;
-        }
-        
-        .badge.bg-danger {
-            background-color: #dc3545 !important;
-            color: white;
-        }
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; }
+        .badge.bg-success { background-color: #28a745 !important; color: white; }
+        .badge.bg-warning { background-color: #ffc107 !important; color: black; }
+        .badge.bg-danger  { background-color: #dc3545 !important; color: white; }
         
         .footer {
             background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
@@ -165,16 +114,14 @@
         }
         
         @media (max-width: 768px) {
-            .fc-toolbar {
-                flex-direction: column;
-                gap: 10px;
-            }
+            .fc-toolbar { flex-direction: column; gap: 10px; }
+            .admin-mega-menu { min-width: 260px !important; }
         }
     </style>
 </head>
 <body>
     <nav class="navbar navbar-expand-lg">
-        <div class="container">
+        <div class="container-fluid px-4">
             <a class="navbar-brand" href="{{ url_for('calendar') }}">
                 🐴 Ranch Trail Rides
             </a>
@@ -182,23 +129,73 @@
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('calendar') }}">Calendar</a>
+                        <a class="nav-link" href="{{ url_for('calendar') }}">📅 Calendar</a>
                     </li>
-                    
+
                     {% if current_user.is_authenticated %}
                         {% if current_user.is_admin %}
-                            <!-- Admin Navigation -->
-                            <li class="nav-item">
-                                <a class="nav-link" href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+
+                            <!-- ── Rides dropdown ── -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                    🐎 Rides
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="{{ url_for('manage_rides') }}">Manage Rides</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('add_ride') }}">+ Add New Ride</a></li>
+                                </ul>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="{{ url_for('manage_rides') }}">Manage Rides</a>
+
+                            <!-- ── Horses dropdown ── -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                    🐴 Horses
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="{{ url_for('manage_horses') }}">All Horses</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('add_horse') }}">+ Add Horse</a></li>
+                                </ul>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="{{ url_for('view_bookings') }}">Bookings</a>
+
+                            <!-- ── Guides dropdown ── -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                    🤠 Guides
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="{{ url_for('manage_guides') }}">All Guides</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('add_guide') }}">+ Add Guide</a></li>
+                                </ul>
                             </li>
+
+                            <!-- ── Bookings dropdown ── -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                    📋 Bookings
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="{{ url_for('view_bookings') }}">All Bookings</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('reports') }}">Reports</a></li>
+                                </ul>
+                            </li>
+
+                            <!-- ── Admin user menu ── -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                    ⚙️ {{ current_user.first_name or current_user.username }}
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" href="{{ url_for('admin_dashboard') }}">Dashboard</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('ranch_settings') }}">Ranch Settings</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('change_password') }}">Change Password</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}">Logout</a></li>
+                                </ul>
+                            </li>
+
                         {% else %}
                             <!-- Customer Navigation -->
                             <li class="nav-item">
@@ -207,22 +204,22 @@
                             <li class="nav-item">
                                 <a class="nav-link" href="{{ url_for('customer_profile') }}">Profile</a>
                             </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                    {{ current_user.first_name or current_user.username }}
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" href="{{ url_for('change_password') }}">Change Password</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('logout') }}">Logout</a></li>
+                                </ul>
+                            </li>
                         {% endif %}
-                        
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
-                                {{ current_user.first_name or current_user.username }}
-                            </a>
-                            <ul class="dropdown-menu dropdown-menu-end">
-                                <li><a class="dropdown-item" href="{{ url_for('change_password') }}">Change Password</a></li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" href="{{ url_for('logout') }}">Logout</a></li>
-                            </ul>
-                        </li>
+
                     {% else %}
                         <!-- Not logged in -->
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="loginDropdown" role="button" data-bs-toggle="dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
                                 Login / Register
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end">
@@ -235,12 +232,13 @@
                             </ul>
                         </li>
                     {% endif %}
+
                 </ul>
             </div>
         </div>
     </nav>
 
-    <main class="container mt-4">
+    <main class="container-fluid px-4 mt-4">
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 {% for category, message in messages %}
@@ -261,11 +259,8 @@
         </div>
     </footer>
 
-    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-    <!-- FullCalendar JS -->
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
-    
     {% block scripts %}{% endblock %}
 </body>
 </html>

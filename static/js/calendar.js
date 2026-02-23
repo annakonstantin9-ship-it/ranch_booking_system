@@ -1,3 +1,4 @@
+// calendar.js
 // Calendar initialization and utilities
 document.addEventListener('DOMContentLoaded', function() {
     initializeCalendar();

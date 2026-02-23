@@ -1,4 +1,5 @@
-#!/Users/air/Desktop/Python/Notes/Notes_in_School/ranch_booking_system/venv/bin/python3.11
+# normalizer
+#!/Users/air/Desktop/Python/Projects/ranch_booking_system/venv/bin/python3.11
 import sys
 from charset_normalizer.cli import cli_detect
 if __name__ == '__main__':

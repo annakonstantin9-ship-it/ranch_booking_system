@@ -1,0 +1,450 @@
+<!--waiver_form.html-->
+<!-- {% extends "base.html" %}
+
+{% block content %} -->
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">📝 SECRET PASSAGE RANCH LIABILITY WAIVER</h3>
+                <p class="mb-0">321 Spring Mountain Way, Fort Valley, VA</p>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-danger">
+                    <strong>⚠️ SERIOUS INJURY OR DEATH MAY RESULT FROM YOUR PARTICIPATION IN THIS ACTIVITY</strong><br>
+                    SPR DOES NOT GUARANTEE YOUR SAFETY
+                </div>
+                
+                <form method="POST" id="waiverForm">
+                    {{ form.hidden_tag() }}
+                    
+                    <!-- Rider Information -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-secondary text-white">
+                            <h5 class="mb-0">Rider Registration</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Full Name</label>
+                                    {{ form.name(class="form-control", placeholder="Full name") }}
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">Age</label>
+                                    {{ form.age(class="form-control", placeholder="Age", type="number", min="18", max="120") }}
+                                    <div class="invalid-feedback" id="age-error"></div>
+                                    <small class="text-muted">You must be 18 or older to sign this waiver.</small>
+                                </div>
+
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">Date of Birth</label>
+                                    {{ form.dob(class="form-control", type="date") }}
+                                    <div class="invalid-feedback" id="dob-error"></div>
+                                </div>
+                                <!-- <div class="col-md-3 mb-3">
+                                    <label class="form-label">Age</label>
+                                    {{ form.age(class="form-control", placeholder="Age", type="number") }}
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">Date of Birth</label>
+                                    {{ form.dob(class="form-control", type="date") }}
+                                </div> -->
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">Height</label>
+                                    {{ form.height(class="form-control", placeholder="e.g., 5'10 or 178cm") }}
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">Weight</label>
+                                    {{ form.weight(class="form-control", placeholder="e.g., 160lbs or 72kg") }}
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">Phone</label>
+                                    {{ form.phone(class="form-control", placeholder="Phone number") }}
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">Email</label>
+                                    {{ form.email(class="form-control", placeholder="Email address") }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Medical Conditions -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-secondary text-white">
+                            <h5 class="mb-0">Medical Conditions</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label">Do you have any physical or mental conditions that may affect your ability to ride?</label>
+                                {{ form.has_conditions(class="form-select") }}
+                            </div>
+                            
+                            <div class="mb-3" id="conditionsDescriptionDiv">
+                                <label class="form-label">If Yes, please describe:</label>
+                                {{ form.conditions_description(class="form-control", rows=3) }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Liability Release Summary -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-warning">
+                            <h5 class="mb-0">⚠️ LIABILITY RELEASE</h5>
+                        </div>
+                        <div class="card-body" style="max-height: 300px; overflow-y: scroll;">
+                            <h6>A. REGISTRATION OF RIDER AND AGREEMENT PURPOSE</h6>
+                            <p> In consideration of payment of a fee and signing of this
+                                agreement, I, the following listed individual or parent or legal guardian of a minor, do hereby agree to hire from SPR a horse, tack and equipment, personnel and trail for the purpose of horseback riding.</p>
+                            
+                            <h6>B. SCOPE OF THE AGREEMENT AND DEFINITIONS</h6>
+                            <p>I understand that this agreement shall be legally binding upon me, the rider or parent or legal guardian of a minor, and that it shall be interpreted and litigated in and according to the laws of Shenandoah County, Virginia. I further understand that the term HORSE shall refer to all equine species; the term HORSEBACK RIDING shall refer to riding or handling of horses, from the ground or mounted; and the terms I, ME, and MY shall refer to the rider and/or parent and/or legal guardian of a minor.</p>
+                            
+                            <h6>C. HORSEBACK RIDING AND THE HORSE</h6>
+                            <p>I understand that there are numerous inherent risks in horseback riding; that no horse is completely safe and if frightened or provoked, a horse may suddenly stop short, change direction or speed, buck, rear, kick, bite, or run from danger; and that a fall from the horse or kick or bite or other occurrence may result in serious injury or death to the rider. I further understand that riding will take place in the surrounding fields and wooded areas, and that I will encounter numerous obstacles, natural and man-made, such as but not limited to: rocks, streams, vehicles, tree branches, wildlife, fencing & buildings.</p>
+                            
+                            <h6>D. RIDER RESPONSIBILITY</h6>
+                            <p>I understand that the rider shall be responsible for their own safety and that the rider is in primary control of their horse. The rider’s safety largely depends upon their ability to follow instructions and to remain balanced on the moving horse at all times. SPR advises pregnant women not to ride without her physician’s permission.</p>
+                            
+                            <h6>E. ACTS OF NATURE, CARRY-ON OBJECTS, AND SUDDEN LOUD NOISES</h6>
+                            <p>I understand that SPR is NOT responsible for acts of nature such as inclement weather; wild and domestic animals; snakes; insects; and irregular footing, which can scare a horse and cause it to react in an unsafe way. I further understand that the rider is strongly advised not to carry loose items such as cameras, unsecured hats, and purses which can fall. The rider assumes all risks associated with carrying loose objects, which may prevent them from holding the reins properly. The riders must also not make sudden, loud noises such as screaming or yelling, which can scare a horse.</p>
+                            
+                            <h6>F. NATURAL LOOSENING OF SADDLE GIRTHS</h6>
+                            <p>I understand that saddle girths (saddle fasteners around horse’s belly) may loosen during a ride. If a rider notices this, they must alert the nearest guide immediately so action can be taken to avoid slippage of the saddle and a potential fall from the horse.</p>
+                            
+                            <h6>G. LIABILITY RELEASE</h6>
+                            <p>Under Virginia law, an equine activity sponsor or professional shall not be liable for any injury to, or the death of a participant in equine activities resulting from the inherent risk of equine activities. (Reference: Code of Virginia Chapter 62 § 3.2-6200, § 3.2-6202, § 3.2-6203) This document releases Secret Passage Ranch from any and all liability relating to injuries or other harms that may occur during activities as described in this agreement on Secret Passage Ranch property and the surrounding area, to include National Park Service and adjacent organization land and trails. By signing this agreement, I agree to hold Secret Passage Ranch and all neighbors on Spring Mountain Way and Cater Lane entirely free from any liability, including financial responsibility for injuries incurred, regardless of whether injuries are caused by negligence. I also acknowledge all risks involved in horse handling and horseback riding. These include but are not limited to risks described above. I affirm that I am participating voluntarily in this activity. Additionally, I agree to make any conditions known that increase my likelihood of experiencing injuries while engaging in this activity. By signing below, I forfeit all right to bring a suit against Secret Passage Ranch and anyone involved in SPR operations and riding for any reason. In return, I will be permitted supervised participation in horseback riding and associated activities. I will make every effort to obey safety precautions as listed in writing and explained to me verbally, and will ask for clarification as needed.</p>
+                            
+                            <h6>H. PHOTOGRAPHS</h6>
+                            <p>I understand that the rider grants permission to be photographed by SPR and for any of the photographs to be used by SPR for promotional displays and/or advertising, including SPR’s website.</p>
+                            
+                            <h6>I. PROTECTIVE HEADGEAR</h6>
+                            <p>I understand that all riders are required to wear an equestrian helmet. I agree to wear a helmet and understand that refusal to wear a helmet will result in dismissal from the ride with no refund.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Protective Headgear Acknowledgment -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-secondary text-white">
+                            <h5 class="mb-0">Protective Headgear</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-check">
+                                {{ form.helmet_acknowledgment(class="form-check-input") }}
+                                <label class="form-check-label">
+                                    I understand that all riders are required to wear an equestrian helmet and refusal to wear a helmet will result in dismissal from the ride with no refund.
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Minors Section (Back Page) -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-secondary text-white">
+                            <h5 class="mb-0">Additional Minors (Back Page)</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-check mb-3">
+                                {{ form.has_minors(class="form-check-input", id="hasMinors") }}
+                                <label class="form-check-label" for="hasMinors">
+                                    Are there minors (under 18) riding with you?
+                                </label>
+                            </div>
+                            
+                            <div id="minorsSection" style="display: none;">
+                                <p class="text-muted">Please list up to 5 minors riding with you:</p>
+                                
+                                <!-- Minor 1 -->
+                                <div class="row minor-row mb-2">
+                                    <div class="col-md-5">
+                                        <input type="text" name="minor_1_name" id="minor_1_name" class="form-control" placeholder="Minor 1 Name" value="{{ form.minor_1_name.data or '' }}">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="number" name="minor_1_age" id="minor_1_age" class="form-control" placeholder="Age" value="{{ form.minor_1_age.data or '' }}">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <input type="text" name="minor_1_weight" id="minor_1_weight" class="form-control" placeholder="Weight" value="{{ form.minor_1_weight.data or '' }}">
+                                    </div>
+                                </div>
+                                
+                                <!-- Minor 2 -->
+                                <div class="row minor-row mb-2">
+                                    <div class="col-md-5">
+                                        <input type="text" name="minor_2_name" id="minor_2_name" class="form-control" placeholder="Minor 2 Name" value="{{ form.minor_2_name.data or '' }}">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="number" name="minor_2_age" id="minor_2_age" class="form-control" placeholder="Age" value="{{ form.minor_2_age.data or '' }}">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <input type="text" name="minor_2_weight" id="minor_2_weight" class="form-control" placeholder="Weight" value="{{ form.minor_2_weight.data or '' }}">
+                                    </div>
+                                </div>
+                                
+                                <!-- Minor 3 -->
+                                <div class="row minor-row mb-2">
+                                    <div class="col-md-5">
+                                        <input type="text" name="minor_3_name" id="minor_3_name" class="form-control" placeholder="Minor 3 Name" value="{{ form.minor_3_name.data or '' }}">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="number" name="minor_3_age" id="minor_3_age" class="form-control" placeholder="Age" value="{{ form.minor_3_age.data or '' }}">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <input type="text" name="minor_3_weight" id="minor_3_weight" class="form-control" placeholder="Weight" value="{{ form.minor_3_weight.data or '' }}">
+                                    </div>
+                                </div>
+                                
+                                <!-- Minor 4 -->
+                                <div class="row minor-row mb-2">
+                                    <div class="col-md-5">
+                                        <input type="text" name="minor_4_name" id="minor_4_name" class="form-control" placeholder="Minor 4 Name" value="{{ form.minor_4_name.data or '' }}">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="number" name="minor_4_age" id="minor_4_age" class="form-control" placeholder="Age" value="{{ form.minor_4_age.data or '' }}">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <input type="text" name="minor_4_weight" id="minor_4_weight" class="form-control" placeholder="Weight" value="{{ form.minor_4_weight.data or '' }}">
+                                    </div>
+                                </div>
+                                
+                                <!-- Minor 5 -->
+                                <div class="row minor-row mb-2">
+                                    <div class="col-md-5">
+                                        <input type="text" name="minor_5_name" id="minor_5_name" class="form-control" placeholder="Minor 5 Name" value="{{ form.minor_5_name.data or '' }}">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="number" name="minor_5_age" id="minor_5_age" class="form-control" placeholder="Age" value="{{ form.minor_5_age.data or '' }}">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <input type="text" name="minor_5_weight" id="minor_5_weight" class="form-control" placeholder="Weight" value="{{ form.minor_5_weight.data or '' }}">
+                                    </div>
+                                </div>
+                                
+                                <hr>
+                                <h6>Parent/Guardian Signature (required if any minors are listed)</h6>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Parent/Guardian Signature</label>
+                                        <textarea name="parent_signature" id="parent_signature" class="form-control" rows="2" placeholder="Type your full name as signature">{{ form.parent_signature.data or '' }}</textarea>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Date</label>
+                                        <input type="date" name="parent_signature_date" id="parent_signature_date" class="form-control" value="{{ form.parent_signature_date.data or now.strftime('%Y-%m-%d') }}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Signature Section -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-secondary text-white">
+                            <h5 class="mb-0">STATEMENT OF AWARENESS</h5>
+                        </div>
+                        <div class="card-body">
+                            <p>I, THE UNDERSIGNED, HAVE READ AND DO UNDERSTAND THE FOREGOING AGREEMENT, WARNINGS, RELEASE, AND ASSUMPTION OF RISK. I FURTHER ATTEST THAT ALL FACTS RELATING TO THE APPLICANT'S PHYSICAL CONDITION, EXPERIENCE, AND AGE ARE ACCURATE.</p>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Signature</label>
+                                    <div class="signature-pad" style="border: 2px solid #ddd; border-radius: 4px; height: 150px; background-color: white;">
+                                        <canvas id="signatureCanvas" width="600" height="150" style="width: 100%; height: 150px; cursor: crosshair;"></canvas>
+                                    </div>
+                                    <input type="hidden" name="signature" id="signatureInput" required>
+                                    <div class="mt-2">
+                                        <button type="button" class="btn btn-sm btn-secondary" onclick="clearSignature()">Clear</button>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Today's Date</label>
+                                    {{ form.signature_date(class="form-control", type="date") }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-12 text-center">
+                            <button type="submit" class="btn btn-primary btn-lg">Sign and Submit Waiver</button>
+                            <a href="{{ url_for('booking_success', reference=booking.booking_reference) }}" class="btn btn-secondary btn-lg">Cancel</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // ── Signature Pad ──────────────────────────────────────────────
+        const canvas = document.getElementById('signatureCanvas');
+        const ctx = canvas.getContext('2d');
+        const signatureInput = document.getElementById('signatureInput');
+        let isDrawing = false;
+        let lastX = 0, lastY = 0;
+    
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            if (e.touches) {
+                return {
+                    x: (e.touches[0].clientX - rect.left) * scaleX,
+                    y: (e.touches[0].clientY - rect.top) * scaleY
+                };
+            }
+            return {
+                x: (e.clientX - rect.left) * scaleX,
+                y: (e.clientY - rect.top) * scaleY
+            };
+        }
+    
+        function startDraw(e) {
+            e.preventDefault();
+            isDrawing = true;
+            const pos = getPos(e);
+            lastX = pos.x; lastY = pos.y;
+        }
+    
+        function draw(e) {
+            if (!isDrawing) return;
+            e.preventDefault();
+            const pos = getPos(e);
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            lastX = pos.x; lastY = pos.y;
+            signatureInput.value = canvas.toDataURL();   // save on every stroke
+        }
+    
+        function stopDraw() { isDrawing = false; }
+    
+        // Mouse events
+        canvas.addEventListener('mousedown', startDraw);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDraw);
+        canvas.addEventListener('mouseleave', stopDraw);
+        // Touch events (mobile)
+        canvas.addEventListener('touchstart', startDraw, { passive: false });
+        canvas.addEventListener('touchmove',  draw,      { passive: false });
+        canvas.addEventListener('touchend',   stopDraw);
+    
+        window.clearSignature = function() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            signatureInput.value = '';
+        };
+    
+        // ── Minors toggle ──────────────────────────────────────────────
+        const hasMinorsCheckbox = document.getElementById('hasMinors');
+        const minorsSection = document.getElementById('minorsSection');
+    
+        if (hasMinorsCheckbox) {
+            hasMinorsCheckbox.addEventListener('change', function() {
+                minorsSection.style.display = this.checked ? 'block' : 'none';
+            });
+            // restore state on page reload
+            minorsSection.style.display = hasMinorsCheckbox.checked ? 'block' : 'none';
+        }
+    
+        // ── Medical conditions toggle ──────────────────────────────────
+        const hasConditions = document.getElementById('has_conditions');
+        const conditionsDiv = document.getElementById('conditionsDescriptionDiv');
+    
+        function toggleConditions() {
+            if (hasConditions && conditionsDiv) {
+                conditionsDiv.style.display = hasConditions.value === 'yes' ? 'block' : 'none';
+            }
+        }
+        if (hasConditions) {
+            hasConditions.addEventListener('change', toggleConditions);
+            toggleConditions();
+        }
+    
+        // ── Form submit validation ─────────────────────────────────────
+        document.getElementById('waiverForm').addEventListener('submit', function(e) {
+            // Signature required
+            if (!signatureInput.value) {
+                e.preventDefault();
+                alert('Please sign the waiver before submitting.');
+                return false;
+            }
+    
+            // Age check
+            const ageInput = document.getElementById('age');
+            if (ageInput && parseInt(ageInput.value) < 18) {
+                e.preventDefault();
+                alert('You must be 18 or older to sign this waiver.');
+                return false;
+            }
+    
+            // DOB check
+            const dobInput = document.getElementById('dob');
+            if (dobInput && dobInput.value) {
+                const dob = new Date(dobInput.value);
+                const today = new Date();
+                let age = today.getFullYear() - dob.getFullYear();
+                if ((today.getMonth() - dob.getMonth()) < 0 ||
+                    (today.getMonth() === dob.getMonth() && today.getDate() < dob.getDate())) age--;
+                if (age < 18) {
+                    e.preventDefault();
+                    alert(`You must be at least 18. Your age based on DOB is ${age}.`);
+                    return false;
+                }
+            }
+    
+            // Minors: if checked, at least one name + parent signature required
+            if (hasMinorsCheckbox && hasMinorsCheckbox.checked) {
+                const firstName = document.getElementById('minor_1_name').value.trim();
+                if (!firstName) {
+                    e.preventDefault();
+                    alert('Please enter at least one minor\'s name, or uncheck the minors box.');
+                    return false;
+                }
+                const parentSig = document.getElementById('parent_signature').value.trim();
+                if (!parentSig) {
+                    e.preventDefault();
+                    alert('Parent/Guardian signature is required when minors are listed.');
+                    return false;
+                }
+            }
+        });
+    });
+    </script>
+
+<style>
+.signature-pad {
+    border: 2px solid #ddd;
+    border-radius: 4px;
+    background-color: white;
+}
+
+.signature-pad canvas {
+    display: block;
+    width: 100%;
+    height: 150px;
+    cursor: crosshair;
+}
+
+.minor-row {
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.minor-row:last-child {
+    border-bottom: none;
+}
+
+.card-header.bg-warning {
+    background-color: #ffc107 !important;
+    color: #212529 !important;
+}
+</style>
+<!-- {% endblock %} -->

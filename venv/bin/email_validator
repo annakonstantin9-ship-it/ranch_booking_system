@@ -1,4 +1,5 @@
-#!/Users/air/Desktop/Python/Notes/Notes_in_School/ranch_booking_system/venv/bin/python3.11
+# email_validator
+#!/Users/air/Desktop/Python/Projects/ranch_booking_system/venv/bin/python3.11
 import sys
 from email_validator import main
 if __name__ == '__main__':

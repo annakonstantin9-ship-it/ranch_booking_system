@@ -1,0 +1,58 @@
+# final_fix_corrupted_bookings.py
+from app import app, db
+from sqlalchemy import text
+from datetime import datetime
+
+with app.app_context():
+    print("🔧 Permanently fixing corrupted bookings...")
+    
+    corrupted_ids = [1, 2, 3, 4]
+    
+    for booking_id in corrupted_ids:
+        print(f"\nFixing booking {booking_id}...")
+        
+        # First, check if the booking exists
+        result = db.session.execute(
+            text("SELECT id FROM bookings WHERE id = :id"),
+            {"id": booking_id}
+        ).fetchone()
+        
+        if result:
+            # Option A: Try to fix by setting dates to current time
+            print(f"  Setting dates to current time...")
+            db.session.execute(
+                text("""
+                    UPDATE bookings 
+                    SET created_at = CURRENT_TIMESTAMP,
+                        updated_at = CURRENT_TIMESTAMP,
+                        confirmed_at = NULL,
+                        cancelled_at = NULL,
+                        completed_at = NULL,
+                        card_setup_date = NULL
+                    WHERE id = :id
+                """),
+                {"id": booking_id}
+            )
+            
+            # Verify the fix
+            check = db.session.execute(
+                text("SELECT created_at FROM bookings WHERE id = :id"),
+                {"id": booking_id}
+            ).fetchone()
+            print(f"  New created_at: {check[0]}")
+            
+        else:
+            print(f"  Booking {booking_id} not found")
+    
+    db.session.commit()
+    
+    print("\n✅ Corrupted bookings fixed!")
+    
+    # Show all bookings now
+    print("\n📋 Current bookings:")
+    result = db.session.execute(
+        text("SELECT id, booking_reference, created_at FROM bookings ORDER BY id")
+    ).fetchall()
+    
+    for row in result:
+        print(f"  Booking {row[0]}: {row[1]} - created: {row[2]}")

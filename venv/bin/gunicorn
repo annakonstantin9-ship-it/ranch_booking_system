@@ -1,4 +1,5 @@
-#!/Users/air/Desktop/Python/Notes/Notes_in_School/ranch_booking_system/venv/bin/python3.11
+# gunicorn
+#!/Users/air/Desktop/Python/Projects/ranch_booking_system/venv/bin/python3.11
 import sys
 from gunicorn.app.wsgiapp import run
 if __name__ == '__main__':

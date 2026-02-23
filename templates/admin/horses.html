@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>🐴 Horse Roster</h2>
+    <a href="{{ url_for('add_horse') }}" class="btn btn-primary">+ Add Horse</a>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}<div class="alert alert-{{ cat }}">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+
+  <!-- Quick date availability checker -->
+  <div class="card mb-3">
+    <div class="card-body py-2">
+      <div class="row align-items-center">
+        <div class="col-auto"><strong>Check availability on:</strong></div>
+        <div class="col-auto">
+          <input type="date" id="checkDate" class="form-control form-control-sm"
+                 value="{{ today.isoformat() }}">
+        </div>
+        <div class="col-auto">
+          <button class="btn btn-sm btn-outline-primary" onclick="checkAvailability()">Check</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row" id="horseCards">
+    {% for horse in horses %}
+    <div class="col-md-4 mb-3 horse-card" data-horse-id="{{ horse.id }}">
+      <div class="card h-100 border-{{ 'success' if horse._today_available else 'danger' }}">
+        <div class="card-header d-flex justify-content-between align-items-center
+                    bg-{{ 'success' if horse._today_available else 'danger' }} text-white">
+          <strong>{{ horse.name }}</strong>
+          <span class="badge bg-light text-dark">
+            {{ '✅ Available' if horse._today_available else '❌ Unavailable' }}
+          </span>
+        </div>
+        <div class="card-body">
+          <p class="mb-1"><strong>Max hours/day:</strong> {{ horse.max_hours_per_day or 4.0 }} hrs</p>
+          <p class="mb-1"><strong>Status:</strong> 
+            <span class="badge bg-{{ 'success' if horse.is_active else 'secondary' }}">
+              {{ 'Active' if horse.is_active else 'Inactive' }}
+            </span>
+          </p>
+          {% if horse.notes %}
+          <p class="mb-0 text-muted small mt-2"><strong>Notes:</strong> {{ horse.notes }}</p>
+          {% endif %}
+        </div>
+        <div class="card-footer d-flex gap-1 flex-wrap">
+          <a href="{{ url_for('edit_horse', horse_id=horse.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+          <a href="{{ url_for('horse_schedule', horse_id=horse.id) }}" class="btn btn-sm btn-outline-info">Schedule</a>
+          <form method="POST" action="{{ url_for('toggle_horse', horse_id=horse.id) }}" class="d-inline">
+            <button class="btn btn-sm btn-outline-{{ 'warning' if horse.is_active else 'success' }}">
+              {{ 'Deactivate' if horse.is_active else 'Activate' }}
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="col"><p class="text-muted">No horses added yet.</p></div>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+function checkAvailability() {
+  const d = document.getElementById('checkDate').value;
+  fetch(`/api/horses/available?date=${d}`)
+    .then(r => r.json())
+    .then(data => {
+      data.forEach(horse => {
+        const card = document.querySelector(`.horse-card[data-horse-id="${horse.id}"]`);
+        if (!card) return;
+        const header = card.querySelector('.card-header');
+        const badge  = card.querySelector('.badge');
+        header.className = `card-header d-flex justify-content-between align-items-center bg-${horse.available ? 'success' : 'danger'} text-white`;
+        badge.textContent = horse.available ? '✅ Available' : `❌ ${horse.reason || 'Unavailable'}`;
+      });
+    });
+}
+</script>
+{% endblock %}

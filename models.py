@@ -1,3 +1,4 @@
+# models.py
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin
 from datetime import datetime
@@ -116,7 +117,7 @@ class Booking(db.Model):
     
     id = db.Column(db.Integer, primary_key=True)
     ride_id = db.Column(db.Integer, db.ForeignKey('rides.id'), nullable=False)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
     booking_reference = db.Column(db.String(20), unique=True, nullable=False)
     
     # Customer information
@@ -129,19 +130,19 @@ class Booking(db.Model):
     special_requests = db.Column(db.Text)
     
     # Status tracking
-    status = db.Column(db.String(20), default='pending')  # 'pending', 'confirmed', 'cancelled', 'completed', 'no-show'
-    admin_notes = db.Column(db.Text)  # For admin to add notes
-    waiver_status = db.Column(db.String(20), default='pending')  # pending, signed
-    payment_status = db.Column(db.String(20), default='pending')  # pending, completed, refunded
+    status = db.Column(db.String(20), default='pending')
+    admin_notes = db.Column(db.Text)
+    waiver_status = db.Column(db.String(20), default='pending')
+    payment_status = db.Column(db.String(20), default='pending')
     
     # Square/Payment details
     square_payment_id = db.Column(db.String(100))
     square_card_id = db.Column(db.String(100))
     
-    # Manual card tracking (for admin to manually mark when customer sets up card)
+    # Manual card tracking
     card_on_file_manual = db.Column(db.Boolean, default=False)
-    card_on_file_notes = db.Column(db.Text)  # Optional notes about card setup
-    card_setup_date = db.Column(db.DateTime)  # When admin marked card as set up
+    card_on_file_notes = db.Column(db.Text)
+    card_setup_date = db.Column(db.DateTime)
     
     # Timestamps
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
@@ -197,6 +198,58 @@ class Booking(db.Model):
         self.card_setup_date = datetime.now()
         self.payment_status = 'completed'
     
+    # NEW METHODS - Make sure these are indented at the same level as the methods above
+    def is_valid(self):
+        """Check if this booking has valid data"""
+        try:
+            # Test accessing all date fields
+            _ = self.created_at
+            _ = self.updated_at
+            if self.confirmed_at:
+                _ = self.confirmed_at
+            if self.cancelled_at:
+                _ = self.cancelled_at
+            if self.completed_at:
+                _ = self.completed_at
+            if self.card_setup_date:
+                _ = self.card_setup_date
+            return True
+        except:
+            return False
+    
+    def safe_get_date(self, date_field, default=None):
+        """Safely get a date field, return default if corrupted"""
+        try:
+            if date_field is not None:
+                return date_field
+            return default
+        except:
+            return default
+    
+    @property
+    def safe_created_at(self):
+        return self.safe_get_date(self.created_at, datetime.now())
+    
+    @property
+    def safe_updated_at(self):
+        return self.safe_get_date(self.updated_at, datetime.now())
+    
+    @property
+    def safe_confirmed_at(self):
+        return self.safe_get_date(self.confirmed_at)
+    
+    @property
+    def safe_cancelled_at(self):
+        return self.safe_get_date(self.cancelled_at)
+    
+    @property
+    def safe_completed_at(self):
+        return self.safe_get_date(self.completed_at)
+    
+    @property
+    def safe_card_setup_date(self):
+        return self.safe_get_date(self.card_setup_date)
+    
     def __repr__(self):
         return f'<Booking {self.booking_reference}>'
 
@@ -219,6 +272,7 @@ class Rider(db.Model):
     emergency_contact_name = db.Column(db.String(100))
     emergency_contact_phone = db.Column(db.String(20))
     medical_conditions = db.Column(db.Text)
+    exact_age = db.Column(db.Integer)
     
     # Track if waiver signed for this rider
     waiver_signed = db.Column(db.Boolean, default=False)
@@ -226,28 +280,6 @@ class Rider(db.Model):
     
     def __repr__(self):
         return f'<Rider {self.name}>'
-
-class Waiver(db.Model):
-    __tablename__ = 'waivers'
-    
-    id = db.Column(db.Integer, primary_key=True)
-    booking_id = db.Column(db.Integer, db.ForeignKey('bookings.id'), nullable=False)
-    rider_id = db.Column(db.Integer, db.ForeignKey('riders.id'))
-    
-    # Waiver details
-    waiver_type = db.Column(db.String(50), default='standard')
-    signed_name = db.Column(db.String(100))
-    signature_data = db.Column(db.Text)
-    ip_address = db.Column(db.String(45))
-    signed_at = db.Column(db.DateTime, default=datetime.utcnow)
-    waiver_pdf_path = db.Column(db.String(200))
-    
-    # For minor riders (signed by parent/guardian)
-    is_minor = db.Column(db.Boolean, default=False)
-    guardian_name = db.Column(db.String(100))
-    guardian_relationship = db.Column(db.String(50))
-    
-    rider = db.relationship('Rider', backref='waiver', uselist=False)
 
 class Payment(db.Model):
     __tablename__ = 'payments'
@@ -314,3 +346,172 @@ class RanchSetting(db.Model):
             db.session.add(setting)
         db.session.commit()
         return setting
+    
+# Add this to your Waiver model in models.py (update the existing Waiver class)
+
+class Waiver(db.Model):
+    __tablename__ = 'waivers'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    booking_id = db.Column(db.Integer, db.ForeignKey('bookings.id'), nullable=False)
+    rider_id = db.Column(db.Integer, db.ForeignKey('riders.id'))
+    
+    # Waiver details from SPR form
+    waiver_type = db.Column(db.String(50), default='standard')
+    signed_name = db.Column(db.String(100))
+    signature_data = db.Column(db.Text)
+    ip_address = db.Column(db.String(45))
+    signed_at = db.Column(db.DateTime, default=datetime.utcnow)
+    waiver_pdf_path = db.Column(db.String(200))
+    
+    # New fields from SPR Waiver
+    has_conditions = db.Column(db.String(10))  # 'yes' or 'no'
+    conditions_description = db.Column(db.Text)
+    
+    # Rider info (already in Rider model, but storing here for historical record)
+    rider_name = db.Column(db.String(100))
+    rider_age = db.Column(db.Integer)
+    rider_dob = db.Column(db.Date)
+    rider_height = db.Column(db.String(20))
+    rider_weight = db.Column(db.String(20))
+    rider_phone = db.Column(db.String(20))
+    rider_email = db.Column(db.String(120))
+    
+    # Marketing preference
+    marketing_emails = db.Column(db.String(10))  # 'yes' or 'no'
+    
+    # Helmet acknowledgment
+    helmet_acknowledged = db.Column(db.Boolean, default=False)
+    
+    # For minor riders (signed by parent/guardian)
+    is_minor = db.Column(db.Boolean, default=False)
+    guardian_name = db.Column(db.String(100))
+    guardian_relationship = db.Column(db.String(50))
+    
+    # Additional minors on back page (stored as JSON)
+    additional_minors = db.Column(db.JSON)  # Will store list of {name, age, weight}
+    
+    # Parent signature for minors (if this waiver is for a minor or includes minors)
+    parent_signature = db.Column(db.Text)
+    parent_signature_date = db.Column(db.Date)
+    
+    rider = db.relationship('Rider', backref='waiver', uselist=False)
+
+
+class HorseAssignment(db.Model):
+    """Which horse is assigned to which booking/rider"""
+    __tablename__ = 'horse_assignments'
+
+    id         = db.Column(db.Integer, primary_key=True)
+    horse_id   = db.Column(db.Integer, db.ForeignKey('horses.id'), nullable=False)
+    ride_id    = db.Column(db.Integer, db.ForeignKey('rides.id'),  nullable=False)
+    rider_id   = db.Column(db.Integer, db.ForeignKey('riders.id'), nullable=True)  # None = unassigned slot
+    assigned_by = db.Column(db.Integer, db.ForeignKey('users.id'))
+    assigned_at = db.Column(db.DateTime, default=datetime.utcnow)
+    notes       = db.Column(db.String(200))
+
+    __table_args__ = (
+        db.UniqueConstraint('horse_id', 'ride_id', name='uq_horse_ride'),
+    )
+
+    def __repr__(self):
+        return f'<HorseAssignment horse={self.horse_id} ride={self.ride_id}>'
+
+class Guide(db.Model):
+    __tablename__ = 'guides'
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), unique=True, nullable=False)
+
+    max_hours_per_day = db.Column(db.Integer, default=6)
+    is_available = db.Column(db.Boolean, default=True)
+
+    def __repr__(self):
+        return f'<Guide {self.name}>'
+
+class Horse(db.Model):
+    __tablename__ = 'horses'
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    max_rides_per_day = db.Column(db.Integer, default=3)
+    is_active = db.Column(db.Boolean, default=True)
+
+# class Guide(db.Model):
+#     __tablename__ = 'guides'
+    
+#     id = db.Column(db.Integer, primary_key=True)
+#     name = db.Column(db.String(100), nullable=False)
+#     max_riders_per_ride = db.Column(db.Integer, default=8)  # How many riders this guide can handle per ride
+#     is_active = db.Column(db.Boolean, default=True)
+#     notes = db.Column(db.Text, nullable=True)  # Optional notes about availability preferences
+    
+#     # Relationships
+#     schedules = db.relationship('GuideSchedule', backref='guide', lazy=True, cascade='all, delete-orphan')
+#     assignments = db.relationship('GuideAssignment', backref='guide', lazy=True, cascade='all, delete-orphan')
+    
+#     def is_available_on(self, date):
+#         """Check if guide is available on a specific date"""
+#         # Check for schedule override
+#         schedule = GuideSchedule.query.filter_by(guide_id=self.id, date=date).first()
+#         if schedule:
+#             return schedule.is_available
+        
+#         # Default to active status
+#         return self.is_active
+    
+#     def __repr__(self):
+#         return f'<Guide {self.name}>'
+
+
+class GuideSchedule(db.Model):
+    """Per-day override for guide availability"""
+    __tablename__ = 'guide_schedules'
+
+    id           = db.Column(db.Integer, primary_key=True)
+    guide_id     = db.Column(db.Integer, db.ForeignKey('guides.id'), nullable=False)
+    date         = db.Column(db.Date, nullable=False)
+    is_available = db.Column(db.Boolean, default=True)
+    reason       = db.Column(db.String(200))
+    created_at   = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_by   = db.Column(db.Integer, db.ForeignKey('users.id'))
+
+    __table_args__ = (db.UniqueConstraint('guide_id', 'date', name='uq_guide_date'),)
+
+class RideSlot(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+
+    date = db.Column(db.Date, nullable=False)
+    start_time = db.Column(db.Time, nullable=False)
+    duration_minutes = db.Column(db.Integer, default=60)
+
+    max_riders = db.Column(db.Integer)
+    current_riders = db.Column(db.Integer, default=0)
+
+    is_active = db.Column(db.Boolean, default=True)
+
+class HorseSchedule(db.Model):
+    __tablename__ = 'horse_schedules'
+
+    id = db.Column(db.Integer, primary_key=True)
+    horse_id = db.Column(db.Integer, db.ForeignKey('horses.id'), nullable=False)
+    date = db.Column(db.Date, nullable=False)
+    rides_assigned = db.Column(db.Integer, default=0)
+
+    horse = db.relationship('Horse', backref='schedules')
+
+class GuideAssignment(db.Model):
+    """Which guide leads which ride"""
+    __tablename__ = 'guide_assignments'
+
+    id          = db.Column(db.Integer, primary_key=True)
+    guide_id    = db.Column(db.Integer, db.ForeignKey('guides.id'), nullable=False)
+    ride_id     = db.Column(db.Integer, db.ForeignKey('rides.id'),  nullable=False)
+    is_lead     = db.Column(db.Boolean, default=True)   # lead vs assistant guide
+    assigned_by = db.Column(db.Integer, db.ForeignKey('users.id'))
+    assigned_at = db.Column(db.DateTime, default=datetime.utcnow)
+    notes       = db.Column(db.String(200))
+
+    __table_args__ = (
+        db.UniqueConstraint('guide_id', 'ride_id', name='uq_guide_ride'),
+    )
